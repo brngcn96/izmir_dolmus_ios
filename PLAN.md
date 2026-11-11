@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-05): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10 sürüyor: 1.0 (3) 5 Kasım'da incelemeye gönderildi, ikili dosya denetiminde reddedildi (ITMS-91056, widget'ın gizlilik manifesti); düzeltilen 1.0 (4) aynı gün yüklendi, kullanıcı onu seçip yeniden gönderecek; onaydan sonra yayını kullanıcı başlatacak, ardından site ve AdMob bağlantıları · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-11): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1152,10 +1152,17 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     alanı ve açılış süresi sembolleri Google Mobile Ads'in ana ikili dosyaya gömülen kodundan
     geliyor (framework'ü 51 KB'lık bir taslak) ve Google'ın manifestinde beyanlı. 1.0 (4)
     kullanıcının onayıyla yüklendi (~3 dk). Sonraki yükleme için derleme numarası 5.
-  - [ ] SF.12c Yeniden gönderme (kullanıcı): build 4 işlenince 1.0 sürüm sayfasında build
-    3'ün yerine onu seç ve incelemeye gönder.
+  - [x] SF.12c Yeniden gönderme ve yayın (kullanıcı): 1.0 onaylandı, 2026-11-10'da yayına
+    alındı. Mağaza sorgusunda (iTunes lookup) yalnızca Türkiye'de var, Hollanda ve ABD'de
+    yok; geliştirici sitesi `https://izmirdolmus.com`.
   - [ ] SF.13 Web sitesine App Store bağlantısı ve "iPhone sürümü var mı?" sorusunun cevabı;
     AdMob'da uygulamayı App Store kaydına bağlama (ikisi de yayından sonra).
+    - Reklamlar yayından sonra gelmedi (2026-11-11). AdMob'un uygulama hazırlık kuralı: yeni
+      uygulama mağazaya bağlanmadan incelenmez, incelenip `app-ads.txt` ile doğrulanmadan tam
+      reklam sunmaz (inceleme 2-3 gün). AdMob hesabı Mert'te; konsolda bölge kısıtı yok.
+      Yeni yayınlanan uygulama aramada 24-48 saatte, bazen bir haftada çıkıyor; Google'ın
+      sayfaları yalnızca bazı ülkelerde yayınlanan uygulamalar için bir şey söylemiyor.
+      `izmirdolmus.com/app-ads.txt` canlı ve doğru (2026-11-11). Kodda değişiklik gerekmiyor.
 - **Doğrulama (2026-11-03):** derleme; paket testleri (WeatherKit'in 34 durumu dahil);
   pakette iki manifest, `OFL.txt`, widget adı ve gömülü WeatherKit yetkisi; simülatörde UI
   test modunda başlıkta "21° Bornova · Açık" ve künye, Lisanslar ekranı; normal modda
