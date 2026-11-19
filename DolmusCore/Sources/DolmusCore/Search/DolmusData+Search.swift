@@ -73,7 +73,7 @@ extension DolmusData {
         }
 
         var hits: [Hit] = []
-        for (index, place) in duraklar.enumerated() {
+        for (index, place) in duraklar.enumerated() where !durakIsDuplicate[index] {
             if let hit = hit(place, norm: durakNorms[index], isStop: durakIsStop[index]) {
                 hits.append(hit)
             }

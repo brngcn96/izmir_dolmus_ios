@@ -43,17 +43,23 @@ extension DolmusData {
 
 extension DolmusHat {
     /// Satırların `liveFee`'si `feeByName`'den; adı yoksa `nil` (dosyadaki ücret).
+    /// Ana hattan miras alınan satırlar (`feeSource`) da aynı tablodan güncellenir:
+    /// tablo `apiCode`'a, yani ana hattın koduna göre gelir.
     func applyingLiveFares(_ feeByName: [String: Int?]) -> DolmusHat {
         // Tabloda bu hat yok ve önceden de canlı ücreti yoksa değişecek bir şey yok.
-        if feeByName.isEmpty, !segments.contains(where: { $0.liveFee != nil }) {
+        if feeByName.isEmpty, !(segments + feeSource).contains(where: { $0.liveFee != nil }) {
             return self
         }
-        var copy = self
-        copy.segments = segments.map { segment in
-            var segment = segment
-            segment.liveFee = feeByName[trNorm(segment.name)] ?? nil
-            return segment
+        func applying(_ routes: [DolmusRoute]) -> [DolmusRoute] {
+            routes.map { route in
+                var route = route
+                route.liveFee = feeByName[trNorm(route.name)] ?? nil
+                return route
+            }
         }
+        var copy = self
+        copy.segments = applying(segments)
+        copy.feeSource = applying(feeSource)
         return copy
     }
 }

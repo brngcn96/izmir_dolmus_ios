@@ -166,7 +166,8 @@ struct MapScreen: View {
             ForEach(journey.numberedLegs, id: \.offset) { item in
                 switch item.leg {
                 case .walk(let walk):
-                    MapPolyline(coordinates: [walk.from.clCoordinate, walk.to.clCoordinate])
+                    // Yaya ağında çözüldüyse sokak sokak, yoksa düz çizgi.
+                    MapPolyline(coordinates: (walk.path ?? [walk.from, walk.to]).map(\.clCoordinate))
                         .stroke(Color.gray.opacity(0.9), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [6, 8]))
                 case .ride(let ride):
                     MapPolyline(coordinates: ride.ridePoints.map(\.clCoordinate))

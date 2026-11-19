@@ -132,10 +132,12 @@ extension WidgetSnapshot {
 
 extension WidgetSnapshot {
     /// Özeti kurar. Tarifleri planlayıcı hesaplar (yüzlerce ms sürebilir): ana
-    /// aktörün dışında çağrılmalı.
+    /// aktörün dışında çağrılmalı. `walkGraph`: yürüyüşleri uygulamadaki gibi
+    /// yaya ağında çözmek için.
     public static func make(
         data: DolmusData,
         planner: JourneyPlanner,
+        walkGraph: WalkGraph? = nil,
         home: PlacePoint?,
         work: PlacePoint?,
         favoriteHatIDs: [String],
@@ -148,7 +150,7 @@ extension WidgetSnapshot {
             let journeys = planner.planTrip(from: from.coordinate, to: to.coordinate, fees: { id in
                 let hat = data.hat(id: id)
                 return (hat?.feeMin, hat?.feeMax)
-            })
+            }, walkGraph: walkGraph)
             guard !journeys.isEmpty else { return nil }
             return Commute(fromLabel: from.label, toLabel: to.label, options: journeys.prefix(2).map(Option.init))
         }

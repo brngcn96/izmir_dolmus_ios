@@ -7,11 +7,13 @@ import Testing
 @Suite struct TripGoldenTests {
     /// Kurulumu ağır; bütün testler paylaşır.
     static let planner = Task { JourneyPlanner(data: try await Bundled.data.value) }
+    static let walkGraph = Task { await WalkGraph.loadBundled() }
 
     @Test("Rotalar: aynı hatlar, aynı sıra, aynı süre, yürüme, ücret ve bacaklar")
     func trips() async throws {
         let data = try await Bundled.data.value
         let planner = try await Self.planner.value
+        let walkGraph = try #require(await Self.walkGraph.value)
         let entries: [TripEntry] = try Golden.load("trips.json")
         try #require(entries.count >= 30)
         try #require(entries.filter { !$0.journeys.isEmpty }.count >= 15)
@@ -19,10 +21,10 @@ import Testing
         for entry in entries where !budget.isExhausted {
             let from = Coordinate(latitude: entry.from[0], longitude: entry.from[1])
             let to = Coordinate(latitude: entry.to[0], longitude: entry.to[1])
-            let actual = planner.planTrip(from: from, to: to) { id in
+            let actual = planner.planTrip(from: from, to: to, fees: { id in
                 let hat = data.hat(id: id)
                 return (hat?.feeMin, hat?.feeMax)
-            }
+            }, walkGraph: walkGraph)
             budget.note(compare(actual, entry.journeys, entry.name))
         }
     }
@@ -42,15 +44,31 @@ import Testing
             return false
         }
         for (index, (j, e)) in zip(actual, expected).enumerated() {
+            // Bir hattın iki varyantı bu kısımda aynı yoldan geçebiliyor (ör.
+            // M19#manavkuyu'nun gündüz ve akşam RİNG'leri, M27'nin iki kolu): iki
+            // seçenek süre, yürüme, ücret ve puanda eşit; Dart'ın kararsız sıralaması
+            // hangisini öne koyacağını rastgele seçer. Yol boyu mesafe parça parça
+            // yuvarlandığı için iki varyantın sürüşü birkaç metre farklı olabilir:
+            // varyant farkında sürüş 25 m toleransla, aynı varyantta tam karşılaştırılır.
+            let isVariantTie = zip(j.legs, e.legs).contains { leg, expectedLeg in
+                if case let (.ride(r), .ride(_, geomIndex, _, _, _, _)) = (leg, expectedLeg) {
+                    return r.geomIndex != geomIndex
+                }
+                return false
+            }
             let same = j.id == e.key
                 && j.estimatedMinutes == e.estMinutes
                 && j.transfers == e.transfers
                 && abs(j.walkMeters - e.walkMeters) < 1e-6
-                && abs(j.rideMeters - e.rideMeters) < 1e-6
+                && abs(j.rideMeters - e.rideMeters) < (isVariantTie ? 25 : 1e-6)
                 && j.feeMin == e.feeMin && j.feeMax == e.feeMax
                 && abs(j.sortScore - e.score) < 1e-9
             guard same else {
-                Issue.record("\(name) [\(index)]: Swift \(j.id) \(j.estimatedMinutes) dk \(j.walkMeters) m ≠ Flutter \(e.key) \(e.estMinutes) dk \(e.walkMeters) m")
+                Issue.record("""
+                    \(name) [\(index)]: Swift \(j.id) \(j.estimatedMinutes) dk yürüme \(j.walkMeters) m sürüş \(j.rideMeters) m \
+                    ücret \(j.feeLabel) puan \(j.sortScore) ≠ Flutter \(e.key) \(e.estMinutes) dk yürüme \(e.walkMeters) m \
+                    sürüş \(e.rideMeters) m ücret \(e.feeMin.map(String.init) ?? "?")–\(e.feeMax.map(String.init) ?? "?") puan \(e.score)
+                    """)
                 return false
             }
             guard j.legs.count == e.legs.count else {
@@ -59,20 +77,20 @@ import Testing
             }
             for (leg, expectedLeg) in zip(j.legs, e.legs) {
                 switch (leg, expectedLeg) {
-                case let (.walk(w), .walk(from, to, straight, label)):
-                    guard close(w.from, from), close(w.to, to), abs(w.straightMeters - straight) < 1e-6, w.toLabel == label else {
-                        Issue.record("\(name) [\(index)]: yürüme bacağı farklı: \(w.toLabel) \(w.straightMeters) ≠ \(label) \(straight)")
+                case let (.walk(w), .walk(from, to, straight, label, meters, pathCount)):
+                    guard close(w.from, from), close(w.to, to), abs(w.straightMeters - straight) < 1e-6, w.toLabel == label,
+                          abs(w.meters - meters) < 1e-6, (w.path?.count ?? 0) == pathCount
+                    else {
+                        Issue.record("\(name) [\(index)]: yürüme bacağı farklı: \(w.toLabel) \(w.meters) m \(w.path?.count ?? 0) nokta ≠ \(label) \(meters) m \(pathCount) nokta")
                         return false
                     }
                 case let (.ride(r), .ride(hatID, geomIndex, board, alight, meters, pointCount)):
-                    // Bazı hatların iki varyantı bu kısımda aynı yoldan geçiyor (ör.
-                    // M19#manavkuyu'nun gündüz ve akşam RİNG'leri): iki seçenek her ölçüde
-                    // eşit ve Dart'ın kararsız sıralaması hangisini öne koyacağını
-                    // rastgele seçer. Biniş, iniş ve uzunluk aynıysa varyant farkı
-                    // sayılmaz; nokta sayısı yalnızca aynı varyantta karşılaştırılır.
+                    // Varyant farkında (yukarıda) biniş ve iniş yine aynı olmalı; uzunluk
+                    // toleranslı, nokta sayısı yalnızca aynı varyantta karşılaştırılır.
+                    let isSameVariant = r.geomIndex == geomIndex
                     guard r.hatID == hatID, close(r.board, board), close(r.alight, alight),
-                          abs(r.meters - meters) < 1e-6,
-                          r.geomIndex != geomIndex || r.ridePoints.count == pointCount
+                          abs(r.meters - meters) < (isSameVariant ? 1e-6 : 25),
+                          !isSameVariant || r.ridePoints.count == pointCount
                     else {
                         Issue.record("\(name) [\(index)]: dolmuş bacağı farklı: \(r.hatID)/\(r.geomIndex) \(r.meters) m ≠ \(hatID)/\(geomIndex) \(meters) m")
                         return false
@@ -112,7 +130,8 @@ private struct TripEntry: Decodable {
     }
 
     enum Leg: Decodable {
-        case walk(from: Coordinate, to: Coordinate, straight: Double, label: String)
+        /// `meters`: çözülmüş uzunluk; `pathCount`: yaya ağındaki çizginin nokta sayısı.
+        case walk(from: Coordinate, to: Coordinate, straight: Double, label: String, meters: Double, pathCount: Int)
         case ride(hatID: String, geomIndex: Int, board: Coordinate, alight: Coordinate, meters: Double, pointCount: Int)
 
         init(from decoder: any Decoder) throws {
@@ -121,7 +140,10 @@ private struct TripEntry: Decodable {
             case "walk":
                 let from = Coordinate(latitude: try c.decode(Double.self), longitude: try c.decode(Double.self))
                 let to = Coordinate(latitude: try c.decode(Double.self), longitude: try c.decode(Double.self))
-                self = .walk(from: from, to: to, straight: try c.decode(Double.self), label: try c.decode(String.self))
+                self = .walk(
+                    from: from, to: to, straight: try c.decode(Double.self), label: try c.decode(String.self),
+                    meters: try c.decode(Double.self), pathCount: try c.decode(Int.self)
+                )
             default:
                 let hatID = try c.decode(String.self)
                 let geomIndex = try c.decode(Int.self)

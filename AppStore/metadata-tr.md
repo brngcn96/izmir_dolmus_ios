@@ -68,7 +68,18 @@ dolmuş,minibüs,izmir,ulaşım,hat,güzergah,ücret,yol tarifi,bornova,buca,kar
 
 **Bu sürümdeki yenilikler (What's New)**
 
-İlk sürüm.
+1.0: İlk sürüm.
+
+1.0.1:
+
+```
+• Yürüyüşler artık sokak sokak: yol tarifindeki yürüme bacakları gerçek sokaklardan çiziliyor ve gerçek mesafeyle hesaplanıyor; internet gerekmez.
+• Daha akıllı biniş ve iniş: dolmuşa en kısa yürüyüşle binebileceğin yer seçiliyor. Yeşildere ve Altınyol gibi hızlı yollarda biniş ve iniş önerilmiyor.
+• Daha iyi seçenekler: anlamsız kısa aktarmalar ve belirgin şekilde kötü rotalar listeden çıktı; aktarma noktası toplam süreye göre seçiliyor.
+• Yeni hat: Karşıyaka - Bornova - Borkop. Buca - Otogar ve Gaziemir - Otogar hatlarının adı Yeni Garaj oldu.
+• Bornova - Altındağ dönüş güzergâhı düzeltildi. Buca köy dolmuşları (BUCA1–4) artık Buca köy minibüsleri son durağından kalkıyor; Buca'dan köylere rota bulunuyor.
+• Haritada ve aramada hamamlar; aynı yerin iki kez görünmesi giderildi.
+```
 
 ## Ekran görüntüleri
 

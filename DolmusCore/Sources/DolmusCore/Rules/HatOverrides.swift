@@ -53,6 +53,18 @@ enum HatOverrides {
         }
     }
 
+    // MARK: Ad düzeltme
+
+    /// Hattın görünen adı (kod aynı kalır; ücretler ve favoriler bozulmaz). İBB
+    /// "Otogar" diyor ama bu dolmuşlar Yeni Garaj'a gidiyor.
+    private static func renamed(groupID: String) -> String? {
+        switch groupID {
+        case "M33": "Buca - Yeni Garaj"
+        case "M29": "Gaziemir - Yeni Garaj"
+        default: nil
+        }
+    }
+
     // MARK: Hat bölme
 
     /// Bir hat kodunun altından ayrılıp yeni hat olacak koridor.
@@ -78,6 +90,12 @@ enum HatOverrides {
         },
         Split(parentID: "M08", newID: "M08#cengizhan", newName: "Karşıyaka - Cengizhan") { k in
             k.contains("cengizhan")
+        },
+        // M09: "İZBAN Adliye Karayolu Üst Geçidinden" güzergahları Çamdibi/Borkop'ta
+        // biter (Mevlana kolu ~2,4 km uzakta); ücret satırları da ayrı (…-BORKOP).
+        // Ayrı hat olunca yol tarifinde Çamdibi ile Bornova Metro karışmaz.
+        Split(parentID: "M09", newID: "M09#borkop", newName: "Karşıyaka - Bornova - Borkop") { k in
+            k.contains("borkop") || k.contains("izbanadliye")
         },
         Split(parentID: "M12", newID: "M12#mevlana", newName: "Atatürk Mah. - Mevlana Mah.") { k in
             k.contains("mevlana")
@@ -184,6 +202,7 @@ enum HatOverrides {
     }
 
     /// Ücret satırlarını düzeltir: çıkar, sonra bölme kurallarına göre taşı.
+    /// Bölmeye uymayan satırın hattının adı düzeltilmişse yalnızca ad değişir.
     static func applyRoutes(_ routes: [DolmusRoute]) -> [DolmusRoute] {
         var out: [DolmusRoute] = []
         out.reserveCapacity(routes.count)
@@ -193,6 +212,8 @@ enum HatOverrides {
             if dropsRoute(groupID: groupID, key: key) { continue }
             if let target = splitTarget(parentID: groupID, key: key) {
                 out.append(route.reassigned(toGroup: target.newID, name: target.newName))
+            } else if let name = renamed(groupID: groupID) {
+                out.append(route.reassigned(toGroup: route.groupID, name: name))
             } else {
                 out.append(route)
             }

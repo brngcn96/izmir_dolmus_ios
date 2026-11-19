@@ -66,6 +66,34 @@ struct HatOverridesTests {
         #expect(HatOverrides.apiCode(of: "M07") == "M07")
     }
 
+    @Test("M09: Borkop satırları \"Karşıyaka - Bornova - Borkop\" hattına")
+    func splitsM09Borkop() {
+        let out = HatOverrides.applyRoutes([
+            route("M09", "KARŞIYAKA-YEŞİLOVA-BORKOP"),
+            route("M09", "BAYRAKLI-BORKOP"),
+            route("M09", "KARŞIYAKA-MEVLANA MAHALLESİ"),
+            route("M09", "KARŞIYAKA-BORNOVA"),
+        ])
+        let borkop = out.filter { $0.groupID == "M09#borkop" }
+        #expect(borkop.map(\.name) == ["KARŞIYAKA-YEŞİLOVA-BORKOP", "BAYRAKLI-BORKOP"])
+        #expect(borkop.first?.groupName == "Karşıyaka - Bornova - Borkop")
+        #expect(out.filter { $0.groupID == "M09" }.count == 2)
+        #expect(HatOverrides.apiCode(of: "M09#borkop") == "M09")
+    }
+
+    @Test("M33/M29: Otogar yerine Yeni Garaj adı; bölme etkilenmez")
+    func renamesYeniGaraj() {
+        let out = HatOverrides.applyRoutes([
+            route("M33", "BUCA-OTOGAR"),
+            route("M29", "GAZİEMİR-OTOGAR"),
+            route("M29", "F.ALTAY-YEŞİLYURT-ESKİÇAMLIK"),
+        ])
+        #expect(out[0].groupName == "Buca - Yeni Garaj")
+        #expect(out[0].groupID == "M33")
+        #expect(out[1].groupName == "Gaziemir - Yeni Garaj")
+        #expect(out[2].groupID == "M29#eskicamlik")
+    }
+
     @Test("M06: Körfez ücret satırı çıkarılır")
     func dropsM06Korfez() {
         let out = HatOverrides.applyRoutes([

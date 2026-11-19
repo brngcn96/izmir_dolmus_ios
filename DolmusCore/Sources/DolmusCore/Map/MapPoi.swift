@@ -47,7 +47,7 @@ enum PoiRules {
         case "muze", "turistik", "park": 13.5
         case "kultur", "nikah": 14.0
         case "okul", "poi": 14.0
-        case "spor", "dugun": 15.0
+        case "spor", "hamam", "dugun": 15.0
         case "eczane": 16.5
         case "otel": 15.5
         case "kafe", "restoran", "pastane": 15.5
@@ -62,7 +62,7 @@ enum PoiRules {
         case "metro", "izban", "istasyon", "tramvay", "otogar", "iskele", "universite", "hastane", "stadyum": 5
         case "avm", "belediye", "adliye", "pazar", "mahalle", "magaza": 4
         case "muze", "turistik", "park": 4
-        case "kultur", "spor", "nikah": 3
+        case "kultur", "spor", "hamam", "nikah": 3
         case "eczane", "okul", "poi": 3
         case "dugun", "otel", "kafe", "restoran", "pastane": 2
         case "bar": 3

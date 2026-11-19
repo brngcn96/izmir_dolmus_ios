@@ -5,6 +5,18 @@ import Testing
 /// Harita hesaplarının (yakın hatlar, görünür noktalar, kategoriler) Flutter'ın
 /// gerçek koduyla aynı sonucu verdiği (`Golden/*.json`, `export-golden.sh`).
 @Suite struct MapGoldenTests {
+    @Test("Sözlük ↔ önemli nokta tekrarı: aynı ad ve ≤50 m")
+    func sameNameNearLandmark() {
+        let landmarks = [Landmark(name: "Park Bornova", coordinate: .init(latitude: 38.45667, longitude: 27.24683), kind: "avm")]
+        let dict = [
+            PlacePoint(label: "Park Bornova · Bornova", coordinate: .init(latitude: 38.45667, longitude: 27.24683)),
+            PlacePoint(label: "Park Bornova · Bornova", coordinate: .init(latitude: 38.4570, longitude: 27.2468)),  // ~37 m
+            PlacePoint(label: "Park Bornova · Bornova", coordinate: .init(latitude: 38.4580, longitude: 27.2468)),  // ~150 m
+            PlacePoint(label: "Bornova Metro · Bornova", coordinate: .init(latitude: 38.45667, longitude: 27.24683)),
+        ]
+        #expect(DolmusData.sameNameNearLandmark(dict, landmarks) == [true, true, false, false])
+    }
+
     @Test("Yakın hatlar: aynı hatlar, aynı uzaklıklar, aynı sıra")
     func nearbyHats() async throws {
         let data = try await Bundled.data.value

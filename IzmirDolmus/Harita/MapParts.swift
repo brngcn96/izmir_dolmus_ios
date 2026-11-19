@@ -31,6 +31,7 @@ struct PoiStyle {
         case "park": ("tree.fill", 0x388E3C)
         case "kultur": ("theatermasks.fill", 0xEF6C00)
         case "spor": ("figure.run", 0x00838F)
+        case "hamam": ("bathtub.fill", 0x0097A7)
         case "otel": ("bed.double.fill", 0xF9A825)
         case "dugun": ("sparkles", 0xD81B60)
         case "nikah": ("heart.fill", 0xC2185B)

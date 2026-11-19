@@ -18,8 +18,9 @@ final class WidgetSync {
 
     func update(data: DolmusData, inputs: Inputs) async {
         let planner = await planner(data: data)
+        let walkGraph = await WalkGraph.shared.value
         let snapshot = await Self.makeSnapshot(
-            data: data, planner: planner,
+            data: data, planner: planner, walkGraph: walkGraph,
             home: inputs.home, work: inputs.work, favoriteHatIDs: inputs.favoriteHatIDs
         )
         // Bu arada girdiler yine değiştiyse yeni görev yazacak; bu sonuç bayat.
@@ -47,10 +48,14 @@ final class WidgetSync {
     private static func makeSnapshot(
         data: DolmusData,
         planner: JourneyPlanner,
+        walkGraph: WalkGraph?,
         home: PlacePoint?,
         work: PlacePoint?,
         favoriteHatIDs: [String]
     ) async -> WidgetSnapshot {
-        WidgetSnapshot.make(data: data, planner: planner, home: home, work: work, favoriteHatIDs: favoriteHatIDs)
+        WidgetSnapshot.make(
+            data: data, planner: planner, walkGraph: walkGraph,
+            home: home, work: work, favoriteHatIDs: favoriteHatIDs
+        )
     }
 }

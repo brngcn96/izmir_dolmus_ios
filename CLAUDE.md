@@ -43,9 +43,11 @@ daraldığı için Faz 5'ten itibaren düzen değişti. Türkçe konuş.
   ağ. Varsayılan izolasyon yok; tipler `Sendable` değer tipleri. UIKit/SwiftUI
   içermez. Projeye klasör başvurusuyla bağlıdır (kök paket); böylece testleri
   paylaşılan `IzmirDolmus` şemasının Test eyleminden de koşar.
-- `DolmusCore/Sources/DolmusCore/Resources/` — veri dosyaları. Elle düzenlenmez;
-  `Scripts/sync-data.sh` Flutter repo'sundaki `assets/data/` klasöründen kopyalar
-  ve kaynağı `DATA_SOURCE`'a yazar.
+- `DolmusCore/Sources/DolmusCore/Resources/` — veri dosyaları (JSON'lar ve gzip'li
+  yaya ağı `walk_graph.bin`). Elle düzenlenmez; `Scripts/sync-data.sh` Flutter
+  repo'sundaki `assets/data/` klasöründen kopyalar ve kaynağı `DATA_SOURCE`'a yazar.
+  `basemap_dups.json` kopyalanmaz: Android'in altlığına (OpenFreeMap) göre üretiliyor,
+  iOS haritasında Apple'ın yer adları zaten kapalı.
 - `DolmusCore/Tests/DolmusCoreTests/Golden/` — Flutter uygulamasının gerçek
   kodundan üretilmiş beklenen çıktılar (altın dosyalar); `GoldenTests` portları
   bunlarla karşılaştırır. Elle düzenlenmez; `Scripts/export-golden.sh` yazar ve

@@ -333,7 +333,7 @@ final class MapModel {
         var points: [Coordinate] = []
         for leg in journey.legs {
             switch leg {
-            case .walk(let walk): points += [walk.from, walk.to]
+            case .walk(let walk): points += walk.path ?? [walk.from, walk.to]
             case .ride(let ride): points += ride.ridePoints
             }
         }

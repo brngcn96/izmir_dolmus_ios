@@ -9,13 +9,15 @@
 // GoldenTests aynı girdilerle aynı çıktıyı üretmek zorundadır.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:izmir_dolmus/config.dart';
 import 'package:izmir_dolmus/hat_overrides.dart';
 import 'package:izmir_dolmus/journey_planner.dart';
 import 'package:izmir_dolmus/models.dart';
 import 'package:izmir_dolmus/repository.dart';
-import 'package:izmir_dolmus/routing_service.dart';
+import 'package:izmir_dolmus/walk_graph.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -115,7 +117,32 @@ const tripPairs = [
   ['Evka 3', 'Ege Üniversitesi'],
   ['Karşıyaka İskele', 'Bornova Metro'],
   ['Gaziemir', 'Buca'],
+  ['Folkart Towers', 'Bornova Metro'],
 ];
+
+// Yol tarifi: 1.0.7 notlarındaki kabul testleri (docs/ios-guncelleme-1.0.7.md).
+const tripCoords = [
+  ['Buca köy son durak → Kaynaklar', 38.38229, 27.17657, 38.3633, 27.28375],
+  ['Kaynaklar → Buca köy son durak', 38.3633, 27.28375, 38.38229, 27.17657],
+  ['Buca köy son durak → Kırıklar', 38.38229, 27.17657, 38.30978, 27.39003],
+  ['Karaağaç → Buca köy son durak', 38.28747, 27.28254, 38.38229, 27.17657],
+  ["Looffy's → Gazi Hastanesi", 38.43184, 27.19335, 38.42938, 27.15177],
+  ["FP Arena → Looffy's", 38.44215, 27.2007, 38.43184, 27.19335],
+  ["254/42 Sokak → Looffy's", 38.36828, 27.1661, 38.43184, 27.19335],
+];
+
+/// Uygulamadaki `RoutingService.footRoute`'un önbelleksiz hâli: önbellek
+/// (5 ondalığa yuvarlanmış anahtar, 400 kayıtta temizlenen) sonucu çağrı
+/// geçmişine bağlıyor; karşılaştırma her rotada aynı hesabı istiyor.
+(List<LatLng>, double) footRoute(WalkGraph? g, LatLng a, LatLng b) {
+  final straight = const Distance().as(LengthUnit.Meter, a, b);
+  var res = (<LatLng>[a, b], straight * AppConfig.walkDetourFactor);
+  if (g != null && straight > 15) {
+    final r = g.route(a, b);
+    if (r != null && r.$2 <= straight * 3 + 300) res = r;
+  }
+  return res;
+}
 
 // Harita: görünür alan sorgusu için zoom seviyeleri. Kutu boyu zoom'la küçülür.
 const poiZooms = [12.0, 13.5, 15.0, 16.5, 17.0];
@@ -134,6 +161,18 @@ String kindLetter(String kind) => switch (kind) {
 void main() {
   test('altın dosyaları dışa aktar', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    // Varlıkları doğrudan diskten ver; yalnızca basemap_dups.json yok sayılsın.
+    // Android'in altlığı (OpenFreeMap) yer adlarını kendisi yazdığı için orada
+    // çift yazı olmasın diye o yerler belli bir zoomdan sonra gizleniyor; iOS'ta
+    // Apple haritasının yer adları kapalı (pointsOfInterest: .excludingAll), bu
+    // yüzden iOS gizlemiyor. Dosya yüklenemeyince Repository boş sayar.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', (message) async {
+      final key = Uri.decodeFull(utf8.decode(message!.buffer.asUint8List()));
+      if (key.endsWith('basemap_dups.json')) return null;
+      final file = File(key);
+      return file.existsSync() ? ByteData.sublistView(file.readAsBytesSync()) : null;
+    });
     SharedPreferences.setMockInitialValues({});
     final outDir = Platform.environment['GOLDEN_OUT'];
     if (outDir == null) fail('GOLDEN_OUT tanımlı değil');
@@ -319,9 +358,12 @@ void main() {
           },
     ]);
 
-    // --- Yol tarifi (Faz 6) ------------------------------------------------
-    // Uygulamadaki akışın aynısı: planla, yürüme bacaklarının uzunluğunu çöz
-    // (kuş uçuşu × walkDetourFactor), yeniden sırala, baskınlık güvencesi.
+    // --- Yol tarifi (Faz 6, 1.0.7) -------------------------------------------
+    // Uygulamadaki akışın (map_screen.dart `_resolveWalkMeters`) aynısı:
+    // planla, yürüme bacaklarını yaya ağında çöz, biniş/inişi yürüyüşe göre
+    // kaydır, yeniden sırala, baskınlık süzgeci.
+    final graph = WalkGraph.parse(
+        File('assets/data/walk_graph.bin').readAsBytesSync());
     LatLng? placeOf(String q) {
       final m = repo.placeMatches(q, limit: 1, near: centers['merkez']);
       return m.isEmpty ? null : m.first.latLng;
@@ -330,6 +372,9 @@ void main() {
       for (final pair in tripPairs)
         if (placeOf(pair[0]) != null && placeOf(pair[1]) != null)
           ('${pair[0]} → ${pair[1]}', placeOf(pair[0])!, placeOf(pair[1])!),
+      for (final c in tripCoords)
+        (c[0] as String, LatLng(c[1] as double, c[2] as double),
+            LatLng(c[3] as double, c[4] as double)),
       for (var i = 0; i < 30; i++)
         ('lm$i', repo.landmarks[(i * 193) % repo.landmarks.length].latLng,
             repo.landmarks[(i * 389 + 77) % repo.landmarks.length].latLng),
@@ -337,11 +382,26 @@ void main() {
     final tripEntries = <Object?>[];
     for (final (name, a, b) in tripRuns) {
       final js = repo.planJourneys(a, b);
+      final pathOf = <WalkLeg, List<LatLng>>{};
       for (final j in js) {
         for (final leg in j.walks) {
-          final r = await RoutingService.footRoute(leg.from, leg.to);
-          if (r != null) leg.pathMeters = r.$2;
+          final r = footRoute(graph, leg.from, leg.to);
+          leg.pathMeters = r.$2;
+          pathOf[leg] = r.$1;
         }
+      }
+      for (var i = 0; i < js.length; i++) {
+        final j = js[i];
+        final first = j.legs.first, last = j.legs.last;
+        final (nj, pf, pl) = repo.planner.snapToWalkPaths(
+            j,
+            first is WalkLeg ? pathOf[first] : null,
+            last is WalkLeg ? pathOf[last] : null,
+            graph: graph);
+        if (identical(nj, j)) continue;
+        if (pf != null) pathOf[nj.legs.first as WalkLeg] = pf;
+        if (pl != null) pathOf[nj.legs.last as WalkLeg] = pl;
+        js[i] = nj;
       }
       JourneyPlanner.rank(js);
       JourneyPlanner.applyDominance(js);
@@ -363,7 +423,8 @@ void main() {
               'legs': [
                 for (final leg in j.legs)
                   if (leg is WalkLeg)
-                    ['walk', ...ll(leg.from), ...ll(leg.to), leg.straightMeters, leg.toLabel]
+                    ['walk', ...ll(leg.from), ...ll(leg.to), leg.straightMeters, leg.toLabel,
+                      leg.meters, pathOf[leg]?.length ?? 0]
                   else if (leg is RideLeg)
                     ['ride', leg.hatId, leg.geomIndex, ...ll(leg.board), ...ll(leg.alight),
                       leg.meters, leg.ridePts.length]

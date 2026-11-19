@@ -1192,6 +1192,45 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
   (konum izni metni, ATT), sürümleme, aşamalı yayın, yayın sonrası izleme.
 - **Bitti sayılır:** uygulama App Store'da.
 
+### [ ] Sürüm 1.0.1 — Android 1.0.7 değişiklikleri (2026-11-19)
+- **İstek:** Mert, Android'deki 12–17 Kasım değişikliklerini iOS'a istedi; ayrıntılar
+  Flutter repo'sunda `docs/ios-guncelleme-1.0.7.md` (13 madde, commit aralığı
+  `4ab06ee` → `68cfe33`). Kullanıcı sürümü TestFlight'a ve App Store Connect'e yüklemeyi
+  istedi.
+- **Veri (1–3, 10):** `sync-data.sh` ile `hat_geoms.json`, `landmarks.json` ve yeni
+  `walk_graph.bin` (gzip'li yaya ağı, ~5 MB) geldi. Betikler `walk_graph.bin`'i de taşıyor
+  ve karşılaştırıyor; `basemap_dups.json` alınmıyor (madde 12). `HatOverrides`'a M09#borkop
+  bölmesi ve M33/M29 "Yeni Garaj" adları; segment'siz bölme hatları ücreti ana hattan
+  miras alıyor (`DolmusHat.feeSource`, canlı ücretler de bindiriliyor). Yeni yer türü
+  `hamam` (zoom 15, öncelik 3, `bathtub.fill`, #0097A7).
+- **Yol tarifi (4–7):** `projectAll` her yerel en yakın noktayı aday veriyor; tek
+  aktarmada biniş, aktarma noktası ve iniş toplam süreye göre seçiliyor (aktarma
+  yürümesi 2,5 kat); 300 m'den kısa dolmuş bacaklı aktarmalar eleniyor; toleranslı
+  baskınlık süzgeci (5 dk, 100 m, 10 ₺; yalnızca daha az aktarmalı rota eler) ve sınır
+  süzgeçten sonra.
+- **Yürüyüş (8–9):** `WalkGraph` (DolmusCore/Walk): Flutter'daki ağın portu. gzip
+  `Compression` ile açılıyor; ızgara, izdüşüm, A* ve çok hedefli Dijkstra (`routeToAny`)
+  aynı algoritma, eşit önceliklerde aynı sırayı veren aynı ikili yığın. Uygulama boyunca
+  tek ağ (`WalkGraph.shared`, açılışta arka planda yüklenir). `planTrip` akışı: planla →
+  yürüyüşleri ağda çöz (`footRoute`: 15 m altı, ağ yok ya da absürt uzunsa kuş uçuşu ×
+  1,2) → biniş/inişi gerçek yürüyüşe göre kaydır (`snappingToWalkPaths`: önce ağda
+  doğrudan hatta arama, olmazsa kırpma) → yeniden sırala ve süz. `MKDirections`
+  kullanılmadı: çok hedefli arama gerekiyor ve iki platform aynı rotayı versin. Yürüyüş
+  çizgisi `WalkLeg.path`'te; haritada sokak sokak çiziliyor. Flutter'daki önbellek ve 6
+  sn sınırı yok (hesap arka planda ve kısa); widget'ın Ev/İş tarifi de ağı kullanıyor.
+- **Harita (11–13):** sözlük ↔ önemli nokta tekrarı (aynı ad, ≤50 m) haritada ve aramada
+  atlanıyor. Madde 12 iOS'ta gerekmedi: Apple haritasının yer adları uygulamada kapalı
+  (`pointsOfInterest: .excludingAll`), çift yazı oluşmuyor. Madde 13 iOS'ta zaten var:
+  en yakın kamera mesafesi 350 m, macOS MapKit'te ölçüldüğünde zoom ~18,9.
+- **Doğrulama:** altın dosyalar Flutter'ın güncel kodundan yeniden üretildi. Yol tarifi
+  karşılaştırması uygulamadaki akışın aynısı (yaya ağı ve kaydırma dahil; Flutter'daki
+  önbellek çağrı geçmişine bağlı olduğu için dışa aktarımda önbelleksiz `footRoute`),
+  Mert'in 7 kabul rotası eklendi; her yürüme bacağının uzunluğu ve çizgi nokta sayısı da
+  karşılaştırılıyor. Görünür noktalar karşılaştırmasında Flutter'ın altlık gizlemesi
+  kapatıldı (iOS'ta yok). Bir hattın iki varyantı aynı yoldan geçince Dart'ın kararsız
+  sıralaması rastgele birini seçiyor; varyant farkında sürüş 25 m toleranslı. Yaya ağı
+  için Flutter testlerinin karşılıkları ve paketteki ağın açılması test ediliyor.
+
 ## Flutter → iOS karşılıkları
 
 Sol sütundaki dosyalar Flutter repo'sunda, `lib/` altındadır.

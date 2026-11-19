@@ -18,6 +18,9 @@ public enum TripConstants {
     /// Başta/sonda ve aktarmada yürüme üst sınırları (m).
     static let maxAccessWalk = 1200.0
     static let maxTransferWalk = 500.0
+    /// Aktarmalı rotada her dolmuş bacağı en az bu kadar gitmeli; daha kısası
+    /// yürünür (ilk dolmuştan inip 50 m için ikinci dolmuşa binmek saçma).
+    static let minTransferRide = 300.0
 }
 
 /// Bir yürüme bacağı: başlangıçtan durağa, aktarmada, durağa varıştan hedefe.
@@ -30,6 +33,9 @@ public struct WalkLeg: Sendable, Equatable, Codable {
     public let toLabel: String
     /// Çözülmüş yürüme uzunluğu (m); çözülmediyse `nil`.
     public internal(set) var pathMeters: Double?
+    /// Yaya ağında sokak sokak yürüyüş çizgisi (`from` … `to`); ağ yoksa ya da
+    /// çözülmediyse `nil` (haritada düz çizgi çizilir).
+    public internal(set) var path: [Coordinate]?
 
     public var meters: Double {
         pathMeters ?? straightMeters * TripConstants.walkDetourFactor
@@ -54,6 +60,10 @@ public struct RideLeg: Sendable, Equatable, Codable {
     public let meters: Double
     public let feeMin: Int?
     public let feeMax: Int?
+    /// Biniş ve inişin hat çizgisi başından yol boyu konumu (m). Yürüyüş
+    /// rotasına göre biniş/iniş kaydırılırken gerekir; eski kayıtlarda `nil`.
+    public let boardAlong: Double?
+    public let alightAlong: Double?
 
     public var minutes: Int {
         Int((meters / TripConstants.rideMetersPerMinute).rounded(.up))
@@ -142,15 +152,30 @@ public struct Journey: Sendable, Equatable, Identifiable, Codable {
         return feeMin == feeMax ? "\(feeMin) ₺" : "\(feeMin)–\(feeMax) ₺"
     }
 
-    /// Yürüme bacaklarının uzunluğunu çözer: kuş uçuşu × yürüme katsayısı
-    /// (Flutter'daki `RoutingService.footRoute`; ağ gerekmez).
-    func resolvingWalks() -> Journey {
+    /// Yürüme bacaklarını yaya ağında çözer: uzunluk ve sokak sokak çizgi
+    /// (Flutter'daki `RoutingService.footRoute`). Ağ yoksa kuş uçuşu × katsayı.
+    func resolvingWalks(graph: WalkGraph?) -> Journey {
         var copy = self
         copy.legs = legs.map { leg in
             guard case .walk(var walk) = leg else { return leg }
-            walk.pathMeters = walk.from.meters(to: walk.to) * TripConstants.walkDetourFactor
+            let route = WalkGraph.footRoute(from: walk.from, to: walk.to, graph: graph)
+            walk.pathMeters = route.meters
+            walk.path = route.points
             return .walk(walk)
         }
         return copy
+    }
+}
+
+extension WalkGraph {
+    /// İki nokta arası yaya yolu: geometri ve uzunluk (m). 15 m'den kısa
+    /// mesafede, ağ yoksa, nokta ağa uzaksa ya da bulunan yol absürt uzunsa
+    /// (ağdaki bir kopukluk yüzünden dolambaç) kuş uçuşu × yürüme katsayısı.
+    public static func footRoute(from a: Coordinate, to b: Coordinate, graph: WalkGraph?) -> (points: [Coordinate], meters: Double) {
+        let straight = a.meters(to: b)
+        if let graph, straight > 15, let route = graph.route(from: a, to: b), route.meters <= straight * 3 + 300 {
+            return route
+        }
+        return ([a, b], straight * TripConstants.walkDetourFactor)
     }
 }

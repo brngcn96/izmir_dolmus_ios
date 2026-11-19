@@ -20,7 +20,14 @@ if [ ! -d "$src/assets/data" ]; then
 fi
 
 mkdir -p "$dest"
-cp "$src"/assets/data/*.json "$dest"/
+# basemap_dups.json Android'in altlığına (OpenFreeMap) göre üretiliyor; iOS'ta
+# Apple haritası kendi yer adlarını yazmıyor (pointsOfInterest: .excludingAll),
+# bu yüzden kopyalanmaz. walk_graph.bin: cihaz içi yaya ağı (gzip'li ikili).
+for file in "$src"/assets/data/*.json; do
+  [ "$(basename "$file")" = "basemap_dups.json" ] && continue
+  cp "$file" "$dest"/
+done
+cp "$src"/assets/data/walk_graph.bin "$dest"/
 
 # Veriye en son dokunan commit: veri değişmediği sürece bu satır da değişmez.
 commit="$(git -C "$src" log -1 --format=%h -- assets/data)"

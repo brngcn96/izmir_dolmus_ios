@@ -116,5 +116,7 @@ struct RootView: View {
         if fares.isStale {
             fares.refresh(codes: store.data.fareCodes)
         }
+        // Yaya ağı arka planda yüklenmeye başlasın; ilk yol tarifi beklemesin.
+        _ = WalkGraph.shared
     }
 }

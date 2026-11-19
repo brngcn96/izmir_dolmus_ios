@@ -27,7 +27,8 @@ fi
 src="$(cd "$src" && pwd)"
 
 # İki taraf aynı veriyle çalışmalı; yoksa farkın sebebi kod değil veri olur.
-for file in "$src"/assets/data/*.json; do
+for file in "$src"/assets/data/*.json "$src"/assets/data/walk_graph.bin; do
+  [ "$(basename "$file")" = "basemap_dups.json" ] && continue  # iOS'ta kullanılmıyor
   if ! cmp -s "$file" "$resources/$(basename "$file")"; then
     echo "Veri eşit değil: $(basename "$file")" >&2
     echo "Önce Scripts/sync-data.sh çalıştır." >&2

@@ -37,6 +37,10 @@ public struct DolmusData: Sendable {
     let durakNorms: [String]
     /// Sözlükteki yer sıradan bir ESHOT durağı mı (okul, cadde vb. değil).
     let durakIsStop: [Bool]
+    /// Sözlükteki yer, aynı adlı ve ≤50 m yakın bir önemli noktanın tekrarı mı?
+    /// Tekrarlar haritada çizilmez, aramada çıkmaz; türü ve simgesi olan önemli
+    /// nokta kalır.
+    let durakIsDuplicate: [Bool]
     let landmarkNorms: [String]
 
     /// Çözülmüş dosya içeriklerinden kurar: güzergah adlarını temizler,
@@ -80,7 +84,7 @@ public struct DolmusData: Sendable {
         // Yalnızca geometri taşıyan bölmeler: bir bölme kuralının ücret satırı
         // yoksa (ör. "Buca - Manavkuyu") yukarıdaki satır bazlı listede hiç
         // görünmez. Listede ve aramada çıksın, haritada çizilsin diye her biri
-        // için bağımsız bir hat açılır; ilçe ana hattan miras alınır.
+        // için bağımsız bir hat açılır; ilçe ve ücret ana hattan miras alınır.
         for split in HatOverrides.splits where byGroup[split.newID] == nil {
             guard let splitGeoms = geoms[split.newID], !splitGeoms.isEmpty else { continue }
             hats.append(DolmusHat(
@@ -88,7 +92,8 @@ public struct DolmusData: Sendable {
                 name: split.newName,
                 segments: [],
                 apiCode: split.parentID,
-                ilce: byGroup[split.parentID]?.first?.ilce
+                ilce: byGroup[split.parentID]?.first?.ilce,
+                feeSource: byGroup[split.parentID] ?? []
             ))
         }
 
@@ -128,7 +133,10 @@ public struct DolmusData: Sendable {
         let durakKinds = duraklar.map { PlaceClassifier.kind(of: $0.label) }
         durakIsStop = durakKinds.map { $0 == "durak" }
         landmarkNorms = landmarks.map { trNorm($0.name) }
-        (pois, poiGrid) = Self.buildPois(landmarks: landmarks, duraklar: duraklar, durakKinds: durakKinds)
+        durakIsDuplicate = Self.sameNameNearLandmark(duraklar, landmarks)
+        (pois, poiGrid) = Self.buildPois(
+            landmarks: landmarks, duraklar: duraklar, durakKinds: durakKinds, durakIsDuplicate: durakIsDuplicate
+        )
     }
 
     /// Hiç hattı ve yeri olmayan veri: yükleme bitene kadar arayüzün

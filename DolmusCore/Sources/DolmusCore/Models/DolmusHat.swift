@@ -11,19 +11,25 @@ public struct DolmusHat: Sendable, Equatable, Identifiable {
     /// Ücret satırı olmayan (yalnızca geometri taşıyan) bölme hatlarında ilçe
     /// satırlardan okunamaz; ana hattan miras alınıp burada tutulur.
     let inheritedIlce: String?
+    /// Segment'siz bölme hatlarında ücret de satırlardan gelemez; ana hattın
+    /// satırları miras alınır (yoksa rota toplamında ücret eksik kalıyordu).
+    /// Canlı ücretler bunlara da bindirilir (`applyingLiveFares`).
+    var feeSource: [DolmusRoute]
 
     public init(
         id: String,
         name: String,
         segments: [DolmusRoute],
         apiCode: String? = nil,
-        ilce: String? = nil
+        ilce: String? = nil,
+        feeSource: [DolmusRoute] = []
     ) {
         self.id = id
         self.name = name
         self.segments = segments
         self.apiCode = apiCode ?? id
         self.inheritedIlce = ilce
+        self.feeSource = feeSource
     }
 
     /// Hattın geçtiği ilçe(ler): önce satırlardan (resmi veri), satır yoksa
@@ -32,8 +38,12 @@ public struct DolmusHat: Sendable, Equatable, Identifiable {
         segments.isEmpty ? inheritedIlce : segments[0].ilce
     }
 
-    public var feeMin: Int? { segments.compactMap(\.fee).min() }
-    public var feeMax: Int? { segments.compactMap(\.fee).max() }
+    public var feeMin: Int? { fees.min() }
+    public var feeMax: Int? { fees.max() }
+
+    private var fees: [Int] {
+        (segments.isEmpty ? feeSource : segments).compactMap(\.fee)
+    }
 
     /// "55 ₺", "55–90 ₺" ya da ücret bilinmiyorsa "Ücret ?".
     public var feeLabel: String {

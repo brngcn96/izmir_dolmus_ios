@@ -14,7 +14,10 @@ import Testing
         let planner = await JourneyPlanner.build(from: data)
         let home = try Self.place("bornova metro", data)
         let work = try Self.place("şirinyer", data)
-        let snapshot = WidgetSnapshot.make(data: data, planner: planner, home: home, work: work, favoriteHatIDs: [])
+        let snapshot = WidgetSnapshot.make(
+            data: data, planner: planner, walkGraph: await WalkGraph.shared.value,
+            home: home, work: work, favoriteHatIDs: []
+        )
 
         for (commute, from, to) in [(snapshot.toWork, home, work), (snapshot.toHome, work, home)] {
             let commute = try #require(commute)

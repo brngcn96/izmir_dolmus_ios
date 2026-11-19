@@ -103,7 +103,9 @@ extension DolmusData {
 
     /// Haritada çizilecek bütün noktaların dizini: önce önemli noktalar, sonra
     /// sözlük yerleri. Sokak adları alınmaz (altlık zaten yazıyor).
-    static func buildPois(landmarks: [Landmark], duraklar: [PlacePoint], durakKinds: [String]) -> (pois: [MapPoi], grid: [Int: [Int]]) {
+    static func buildPois(
+        landmarks: [Landmark], duraklar: [PlacePoint], durakKinds: [String], durakIsDuplicate: [Bool]
+    ) -> (pois: [MapPoi], grid: [Int: [Int]]) {
         var pois: [MapPoi] = []
         func add(_ label: String, _ coordinate: Coordinate, _ type: String) {
             pois.append(MapPoi(
@@ -118,7 +120,8 @@ extension DolmusData {
         for landmark in landmarks {
             add(landmark.name, landmark.coordinate, landmark.kind)
         }
-        for (place, kind) in zip(duraklar, durakKinds) where kind != "cadde" {
+        for (index, (place, kind)) in zip(duraklar, durakKinds).enumerated()
+        where kind != "cadde" && !durakIsDuplicate[index] {
             add(place.label, place.coordinate, kind)
         }
         var grid: [Int: [Int]] = [:]
@@ -126,5 +129,32 @@ extension DolmusData {
             grid[PoiRules.cellKey(latitude: poi.coordinate.latitude, longitude: poi.coordinate.longitude), default: []].append(poi.id)
         }
         return (pois, grid)
+    }
+
+    /// Sözlükteki her yer için: aynı adlı (ilçe eki "· X" hariç) bir önemli nokta
+    /// `maxMeters` içinde mi? (Flutter'daki `sameNameNearLandmark`.)
+    static func sameNameNearLandmark(_ dict: [PlacePoint], _ landmarks: [Landmark], maxMeters: Double = 50) -> [Bool] {
+        // ~100 m'lik hücreler; komşu hücrelerle 50 m rahat kapsanır.
+        let cell = 0.001
+        func index(_ degrees: Double) -> Int { Int((degrees / cell).rounded(.down)) }
+        var grid: [Int: [Int]] = [:]
+        let norms = landmarks.map { trNorm($0.name.dartTrimmed()) }
+        for (i, landmark) in landmarks.enumerated() {
+            grid[index(landmark.coordinate.latitude) * 1_000_000 + index(landmark.coordinate.longitude), default: []].append(i)
+        }
+        return dict.map { place in
+            let norm = trNorm((place.label.components(separatedBy: "·").first ?? "").dartTrimmed())
+            if norm.isEmpty { return false }
+            let la = index(place.coordinate.latitude), lo = index(place.coordinate.longitude)
+            for a in -1...1 {
+                for b in -1...1 {
+                    for j in grid[(la + a) * 1_000_000 + lo + b] ?? []
+                    where norms[j] == norm && place.coordinate.meters(to: landmarks[j].coordinate) <= maxMeters {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
     }
 }
