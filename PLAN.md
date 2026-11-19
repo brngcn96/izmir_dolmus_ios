@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-11): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1192,7 +1192,7 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
   (konum izni metni, ATT), sürümleme, aşamalı yayın, yayın sonrası izleme.
 - **Bitti sayılır:** uygulama App Store'da.
 
-### [ ] Sürüm 1.0.1 — Android 1.0.7 değişiklikleri (2026-11-19)
+### [x] Sürüm 1.0.1 — Android 1.0.7 değişiklikleri (2026-11-19/20)
 - **İstek:** Mert, Android'deki 12–17 Kasım değişikliklerini iOS'a istedi; ayrıntılar
   Flutter repo'sunda `docs/ios-guncelleme-1.0.7.md` (13 madde, commit aralığı
   `4ab06ee` → `68cfe33`). Kullanıcı sürümü TestFlight'a ve App Store Connect'e yüklemeyi
@@ -1230,6 +1230,13 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
   kapatıldı (iOS'ta yok). Bir hattın iki varyantı aynı yoldan geçince Dart'ın kararsız
   sıralaması rastgele birini seçiyor; varyant farkında sürüş 25 m toleranslı. Yaya ağı
   için Flutter testlerinin karşılıkları ve paketteki ağın açılması test ediliyor.
+  Paketin 118 testi ve şemanın UI testleri geçti; simülatörde FP Arena → Looffy's: M21,
+  ~17 dk, ilk yürüyüş 122 m (Mert'in kabul değeri).
+- **Yayın:** 1.0.1 (5) arşivlendi ve yüklendi (2026-11-20, ~3 dk; yerel doğrulama geçti).
+  Sonraki yükleme için derleme numarası 6. "Yenilikler" metni `AppStore/metadata-tr.md`'de.
+  App Store Connect'te 1.0.1 sürümünü açıp derlemeyi seçmek ve göndermek kullanıcıda.
+- **Not:** paket kaynakları (veri ve ağ) widget uzantısına da kopyalanıyor; ağ widget'ta
+  kullanılmıyor (~5 MB fazlalık). Kaynakları ayırmak sonraki bir sürüme kaldı.
 
 ## Flutter → iOS karşılıkları
 
