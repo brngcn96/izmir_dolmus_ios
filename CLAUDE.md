@@ -33,6 +33,9 @@ daraldığı için Faz 5'ten itibaren düzen değişti. Türkçe konuş.
   kendisi yaptı), sonra "bu fazı sen yap" dedi. Kalanını sen yaparsın. Yalnızca hesaba
   bağlı adımlar (Apple Developer üyeliği, App Store Connect'te girilen bilgiler, yükleme
   onayı) kullanıcıdadır; onlar için tam tıklama yollarıyla kısa bir liste ver.
+- **Faz A (Firebase Analytics), 2026-11-20:** yeniden interaktif, acele yok; Faz W/Y
+  düzeni geçerli (yapılandırma kullanıcıda, kilit kodu sen açıklarsın kullanıcı yazar,
+  altyapıyı sen yazarsın, anlatım parçalarla birlikte). Plan `PLAN.md`'de "Faz A".
 
 ## Yapı
 

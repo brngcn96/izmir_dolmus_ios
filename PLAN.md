@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · sıradaki: Faz A (Firebase Analytics, interaktif, planlandı) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1237,6 +1237,71 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
   App Store Connect'te 1.0.1 sürümünü açıp derlemeyi seçmek ve göndermek kullanıcıda.
 - **Not:** paket kaynakları (veri ve ağ) widget uzantısına da kopyalanıyor; ağ widget'ta
   kullanılmıyor (~5 MB fazlalık). Kaynakları ayırmak sonraki bir sürüme kaldı.
+
+### [ ] Faz A — Analitik: Firebase Analytics (interaktif, acele yok)
+- **İstek (2026-11-20):** kullanıcı verileri izleyip fikir sahibi olmak istiyor; birlikte,
+  öğrenerek yapılacak. Faz 9'da ertelenen analitik.
+- **Çalışma düzeni:** Faz W/Y gibi. Hesap ve Xcode yapılandırması (Firebase konsolu,
+  paket ekleme, plist) kullanıcıda; kilit kodu Claude açıklar, kullanıcı yazar; altyapıyı
+  (olay modeli ve testleri, doğrulama) Claude yazar. Konu anlatımı parçalarla birlikte, o
+  anda. Her parça derlenip doğrulanmadan sonrakine geçilmez.
+- **Çıkış noktası (incelendi):**
+  - Android'de Firebase Analytics zaten var (`lib/analytics.dart`, Firebase projesi
+    `dddd-663e7`). iOS **aynı projeye** ikinci uygulama olarak eklenir; olay ve parametre
+    adları Android'le **aynı** tutulur. Böylece GA4'te iki platform tek raporda, `platform`
+    boyutuyla ayrılır.
+  - Android'in olayları: `screen_view` (sekme adları Anasayfa, Harita, Hatlar, Favoriler,
+    Ayarlar; iOS'takilerle aynı), `route_search` (from, to, results, found),
+    `route_no_result`, `place_view` (place), `hat_view` (hat_id, hat_name, where: map |
+    detail), `favorite_add` / `favorite_remove`, `event_view` (event_title,
+    event_category), `event_action` (map | directions), `review_request` (attempt).
+    Dizgiler 100 karaktere kırpılır; koordinat gönderilmez, yalnızca yer ve hat adları.
+  - Gizlilik politikası Firebase'i yalnızca Android bölümünde anıyor; App Store'daki
+    inceleme notu "No analytics" diyor; App Privacy cevapları analitiği içermiyor.
+- **Parçalar:**
+  - [ ] A0 Hazırlık (kullanıcı, Mert): Firebase konsoluna erişim (proje Mert'te; kullanıcı
+    üye olarak eklenmeli), projeye iOS uygulaması (`com.izmirdolmus.app`),
+    `GoogleService-Info.plist`. Konu: Firebase projesi, uygulama ve GA4 veri akışı ilişkisi.
+  - [ ] A1 SDK (kullanıcı, Xcode): `firebase-ios-sdk` Swift paketi, yalnızca analitik ürünü;
+    sürüm SDK değişince doğrulanır. Konu: SPM'de ikili hedefler, Google Mobile Ads ile
+    ortak bağımlılıklar (GoogleUtilities, nanopb), uygulama boyutu.
+  - [ ] A2 Başlatma (kullanıcı yazar): `FirebaseApp.configure()` ve ortamlar. UI test
+    modunda toplama kapalı; Debug'da DebugView (`-FIRDebugEnabled`); Release'te gerçek
+    veri. Konu: uygulama yaşam döngüsünde başlatma yeri, `AppEnvironment`.
+  - [ ] A3 Olay modeli (Claude, DolmusCore): Firebase'e bağımlı olmayan `AnalyticsEvent`:
+    ad, parametreler, kırpma; Android'le aynı adlar. Testleri ile. Konu: alan modelini
+    SDK'dan ayırmak.
+  - [ ] A4 İzleyici ve enjeksiyon (kullanıcı yazar): protokol, Firebase'e gönderen ve
+    testte hiçbir şey yapmayan iki uygulaması; SwiftUI environment ile dağıtım. Konu:
+    environment ve protokolle bağımlılık; UIKit'teki singleton/delegate karşılığı.
+  - [ ] A5 Ekran görüntülemeleri (kullanıcı): Firebase'in otomatik ekran raporlamasını
+    kapatmak (SwiftUI'da hosting controller adları anlamsız), sekmeler ve itilen ekranlar
+    için elle `screen_view`. Konu: SwiftUI'da görünürlük (`onAppear`, sekme seçimi).
+  - [ ] A6 Olayları bağlamak (birlikte): Android'deki olayların iOS karşılıkları
+    (`MapModel.startTrip`, nokta seçimi, hat görüntüleme, favoriler, etkinlikler,
+    değerlendirme isteği). iOS'a özgü adaylar: yolculuk başladı/bitti (nasıl bitti), widget
+    ve Denetim Merkezi'nden açılış, Live Activity'den dönüş. Hangilerinin ekleneceği A6'da
+    birlikte seçilir; Android'e de önerilecekse Mert'e not.
+  - [ ] A7 Rıza ve gizlilik (birlikte): UMP'nin rıza sonucunu Firebase Consent Mode'a
+    aktarmak (AB/Birleşik Krallık; uygulama şimdilik yalnızca Türkiye mağazasında ama doğru
+    kurulsun), ATT ile ilişki, Firebase SDK'sının gizlilik manifesti, App Privacy
+    cevaplarının güncellenmesi, gizlilik politikasının iPhone bölümü (Flutter repo'su,
+    yayını Mert yapar), inceleme notu.
+  - [ ] A8 Doğrulama: DebugView'da olayların akışı, UI testleri (toplama kapalı), Release
+    arşivinde manifest ve ayarların taranması.
+  - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).
+  - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
+    paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
+    rota seçildi → yolculuk başladı; en çok aranan ve bulunamayan rotalar).
+- **A0'da karar verilecekler (Claude'un önerisiyle):**
+  - Analitik reklam kimliğini (IDFA) kullansın mı? Öneri: hayır. Analitiğin IDFA'ya
+    ihtiyacı yok; izleme izni zaten AdMob için soruluyor.
+  - Debug verisi gerçek raporlara karışmasın: ayrı Firebase projesi mi, yoksa yalnızca
+    DebugView ve Debug'da toplamayı kapatmak mı? Öneri: ikincisi (tek proje, Android'le aynı).
+  - iOS'a özgü olaylar (A6).
+- **Konu anlatımı:** parçalarla birlikte, koddan alıntılarla, UIKit karşılıklarıyla.
+- **Bitti sayılır:** iOS olayları GA4'te Android'inkilerle aynı adlarla görünüyor;
+  gizlilik metinleri ve App Privacy cevapları güncel; sürüm yayında.
 
 ## Flutter → iOS karşılıkları
 
