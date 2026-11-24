@@ -11,6 +11,7 @@
 		AF819CAB3092A62B00B2169B /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF819CAA3092A62B00B2169B /* SwiftUI.framework */; };
 		AF819CBC3092A62C00B2169B /* IzmirDolmusWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AF819CA63092A62B00B2169B /* IzmirDolmusWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AF819CC33092A67C00B2169B /* DolmusCore in Frameworks */ = {isa = PBXBuildFile; productRef = AF819CC23092A67C00B2169B /* DolmusCore */; };
+		AFC6152D30B63B6A002418C9 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = AFC6152C30B63B6A002418C9 /* FirebaseAnalyticsCore */; };
 		D0A000000000000000000018 /* DolmusCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0A000000000000000000017 /* DolmusCore */; };
 		D0A000000000000000000203 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = D0A000000000000000000202 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
@@ -117,6 +118,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D0A000000000000000000018 /* DolmusCore in Frameworks */,
+				AFC6152D30B63B6A002418C9 /* FirebaseAnalyticsCore in Frameworks */,
 				D0A000000000000000000203 /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -212,6 +214,7 @@
 			packageProductDependencies = (
 				D0A000000000000000000017 /* DolmusCore */,
 				D0A000000000000000000202 /* GoogleMobileAds */,
+				AFC6152C30B63B6A002418C9 /* FirebaseAnalyticsCore */,
 			);
 			productName = IzmirDolmus;
 			productReference = D0A000000000000000000004 /* IzmirDolmus.app */;
@@ -271,6 +274,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D0A000000000000000000201 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				AFC6152B30B63B6A002418C9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D0A000000000000000000003 /* Products */;
@@ -691,6 +695,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		AFC6152B30B63B6A002418C9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.2.0;
+			};
+		};
 		D0A000000000000000000201 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
@@ -705,6 +717,11 @@
 		AF819CC23092A67C00B2169B /* DolmusCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DolmusCore;
+		};
+		AFC6152C30B63B6A002418C9 /* FirebaseAnalyticsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AFC6152B30B63B6A002418C9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsCore;
 		};
 		D0A000000000000000000017 /* DolmusCore */ = {
 			isa = XCSwiftPackageProductDependency;

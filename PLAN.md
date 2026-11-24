@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A0 neredeyse bitti, sıradaki A1) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A2) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1273,13 +1273,27 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       `FIREBASE_ANALYTICS_COLLECTION_ENABLED` / `_DEACTIVATED`, eski `IS_MEASUREMENT_ENABLED`
       ve genel `FirebaseDataCollectionDefaultEnabled` belirliyor (varsayılan açık); Info.plist
       değeri GoogleService-Info.plist'tekinin önüne geçiyor. A1'de kurulan sürümde yeniden bak.
-  - [ ] A1 SDK (kullanıcı, Xcode): `firebase-ios-sdk` Swift paketi, yalnızca `FirebaseAnalytics`
-    ürünü, yalnızca uygulama hedefine. 2026-11-24'te son sürüm 13.2.0 (Swift 6.2.3+, iOS 15+).
-    IDFA ayrı üründe (`FirebaseAnalyticsIdentitySupport`); `FirebaseAnalytics` onu getirmiyor
-    (paket manifestine göre; `GoogleAppMeasurement`'ın AdSupport bağlayıp bağlamadığı kurulunca
-    ikili dosyada doğrulanır). Konu: SPM'de ikili hedefler, gelen bağımlılıklar (GoogleUtilities,
-    nanopb, Promises; Google Mobile Ads 13.12.0'ın SPM'de UMP dışında bağımlılığı yok, yani
-    ortak bağımlılık beklenmiyor), uygulama boyutu.
+  - [x] A1 SDK (kullanıcı, Xcode): `firebase-ios-sdk` 13.2.0 (Swift 6.2.3+, iOS 15+), yalnızca
+    uygulama hedefine. 2026-11-25: kullanıcı `FirebaseAnalytics`'i ekledi, derleme geçti.
+    **Düzeltme:** `FirebaseAnalytics` IDFA'yı getiriyor. Zincir: `FirebaseAnalytics` →
+    `GoogleAppMeasurement` ürünü → `GoogleAppMeasurementIdentitySupport` (ikilide
+    `ASIdentifierManager`, `ATTrackingManager`) ve `GoogleAdsOnDeviceConversion` (Google Ads
+    on-device conversion). IDFA'sız ürün `FirebaseAnalyticsCore` (→ `GoogleAppMeasurementCore`,
+    yalnızca `GoogleAppMeasurement` ikilisi); Firebase SSS'si de "Analytics without IDFA" için
+    `FirebaseAnalytics/Core`'u gösteriyor. A0'daki öneriye göre hedefte `FirebaseAnalyticsCore`'a
+    geçildi (2026-11-25; hedefteki tek ürün "−" ile çıkınca paket de projeden çıktı, paket yeniden
+    eklendi). Linker doğrulaması (simülatör derlemesi, `IzmirDolmus.debug.dylib`): framework olarak
+    `FirebaseAnalytics` ve `GoogleAppMeasurement`; IdentitySupport ve OnDeviceConversion yok.
+    `AdSupport` yine bağlı ama Google Mobile Ads'ten geliyor; Core ikilisinde IDFA kodu yok. Doğrulama: `GoogleAppMeasurement` açılışta "GoogleAppMeasurementIdentitySupport
+    dependency is not currently linked. IDFA will not be accessible." yazar (ikilideki dizgi; A2'de
+    konsolda görülecek). Kaynaktan derlenenler: FirebaseCore, FirebaseCoreInternal,
+    FirebaseInstallations, GoogleUtilities (8 modül), nanopb, FBLPromises. ikili: FirebaseAnalytics,
+    GoogleAppMeasurement (+ seçilen ürüne göre IdentitySupport ve OnDeviceConversion). Package.resolved
+    15 paket listeliyor (grpc, abseil, leveldb, Firestore ikilisi de iniyor) ama bunlar derlenmiyor ve
+    bağlanmıyor. Google Mobile Ads 13.12.0'ın SPM'de UMP dışında bağımlılığı yok, yani ortak
+    bağımlılık yok. Projede `-ObjC` yok; Firebase'in kurulum sayfası Analytics için istiyor (biri
+    koşulsuz, biri "transitively" diyor), A2'de çalışırken denenir. Boyut A2'de, kod Firebase'i
+    çağırınca 1.0.1 arşiviyle karşılaştırılır.
   - [ ] A2 Başlatma (kullanıcı yazar): `FirebaseApp.configure()` ve ortamlar. UI test
     modunda toplama kapalı; Debug'da DebugView (`-FIRDebugEnabled`); Release'te gerçek
     veri. Konu: uygulama yaşam döngüsünde başlatma yeri, `AppEnvironment`.
@@ -1313,7 +1327,9 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     ihtiyacı yok; izleme izni zaten AdMob için soruluyor. IDFA'nın getirisi Google Ads
     kampanyalarının iOS'ta ölçülmesi (yalnızca izin verenlerde); projede Google Ads bağlı
     olduğu için kullanıcı Mert'e kampanya yürütüp yürütmediğini soruyor (2026-11-24).
-    Kolay geri alınır: yalnızca `FirebaseAnalyticsIdentitySupport` ürününü eklemek.
+    Kolay geri alınır: IDFA'sız `FirebaseAnalyticsCore`; IDFA istenirse ona
+    `FirebaseAnalyticsIdentitySupport` eklenir (ya da on-device conversion da istenirse
+    `FirebaseAnalytics`'e geçilir). Bkz. A1'deki düzeltme.
   - **Karar (2026-11-24, kullanıcı onayladı): tek Firebase projesi; Debug derlemede toplama
     kapalı**, olaylar yalnızca `-FIRDebugEnabled` ile DebugView'a; GA4'te Developer traffic
     data filter'ı (property ortak, Mert'e haber verilerek; A8). Elenenler: ayrı Debug projesi
