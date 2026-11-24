@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · sıradaki: Faz A (Firebase Analytics, interaktif, planlandı) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A0 neredeyse bitti, sıradaki A1) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1262,9 +1262,24 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
   - [ ] A0 Hazırlık (kullanıcı, Mert): Firebase konsoluna erişim (proje Mert'te; kullanıcı
     üye olarak eklenmeli), projeye iOS uygulaması (`com.izmirdolmus.app`),
     `GoogleService-Info.plist`. Konu: Firebase projesi, uygulama ve GA4 veri akışı ilişkisi.
-  - [ ] A1 SDK (kullanıcı, Xcode): `firebase-ios-sdk` Swift paketi, yalnızca analitik ürünü;
-    sürüm SDK değişince doğrulanır. Konu: SPM'de ikili hedefler, Google Mobile Ads ile
-    ortak bağımlılıklar (GoogleUtilities, nanopb), uygulama boyutu.
+    - 2026-11-24: kullanıcı projeye Editor olarak eklendi (ilk denemede Mert'in eklediği
+      hesap açık değildi: "does not exist or you do not have permission"). Integrations:
+      Google Analytics bağlı, AdMob'da 1 bağlı uygulama (Android), Google Ads bağlı. iOS
+      uygulaması kaydedildi: `GOOGLE_APP_ID` `1:528816028861:ios:a9e6e48d24ef73bbc10bd4`;
+      plist kullanıcının İndirilenler klasöründe, projeye A2'de girer (repo'ya girip
+      girmeyeceği A2'de). Kalan: IDFA kararı (Mert'in cevabı), GA4'te iOS data stream'i.
+    - Plist'teki `IS_ANALYTICS_ENABLED = false` toplamayı kapatmıyor: FirebaseCore
+      (`FIROptions.m`, main) bu anahtarı okumuyor; toplamayı Info.plist'teki
+      `FIREBASE_ANALYTICS_COLLECTION_ENABLED` / `_DEACTIVATED`, eski `IS_MEASUREMENT_ENABLED`
+      ve genel `FirebaseDataCollectionDefaultEnabled` belirliyor (varsayılan açık); Info.plist
+      değeri GoogleService-Info.plist'tekinin önüne geçiyor. A1'de kurulan sürümde yeniden bak.
+  - [ ] A1 SDK (kullanıcı, Xcode): `firebase-ios-sdk` Swift paketi, yalnızca `FirebaseAnalytics`
+    ürünü, yalnızca uygulama hedefine. 2026-11-24'te son sürüm 13.2.0 (Swift 6.2.3+, iOS 15+).
+    IDFA ayrı üründe (`FirebaseAnalyticsIdentitySupport`); `FirebaseAnalytics` onu getirmiyor
+    (paket manifestine göre; `GoogleAppMeasurement`'ın AdSupport bağlayıp bağlamadığı kurulunca
+    ikili dosyada doğrulanır). Konu: SPM'de ikili hedefler, gelen bağımlılıklar (GoogleUtilities,
+    nanopb, Promises; Google Mobile Ads 13.12.0'ın SPM'de UMP dışında bağımlılığı yok, yani
+    ortak bağımlılık beklenmiyor), uygulama boyutu.
   - [ ] A2 Başlatma (kullanıcı yazar): `FirebaseApp.configure()` ve ortamlar. UI test
     modunda toplama kapalı; Debug'da DebugView (`-FIRDebugEnabled`); Release'te gerçek
     veri. Konu: uygulama yaşam döngüsünde başlatma yeri, `AppEnvironment`.
@@ -1295,9 +1310,16 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     rota seçildi → yolculuk başladı; en çok aranan ve bulunamayan rotalar).
 - **A0'da karar verilecekler (Claude'un önerisiyle):**
   - Analitik reklam kimliğini (IDFA) kullansın mı? Öneri: hayır. Analitiğin IDFA'ya
-    ihtiyacı yok; izleme izni zaten AdMob için soruluyor.
-  - Debug verisi gerçek raporlara karışmasın: ayrı Firebase projesi mi, yoksa yalnızca
-    DebugView ve Debug'da toplamayı kapatmak mı? Öneri: ikincisi (tek proje, Android'le aynı).
+    ihtiyacı yok; izleme izni zaten AdMob için soruluyor. IDFA'nın getirisi Google Ads
+    kampanyalarının iOS'ta ölçülmesi (yalnızca izin verenlerde); projede Google Ads bağlı
+    olduğu için kullanıcı Mert'e kampanya yürütüp yürütmediğini soruyor (2026-11-24).
+    Kolay geri alınır: yalnızca `FirebaseAnalyticsIdentitySupport` ürününü eklemek.
+  - **Karar (2026-11-24, kullanıcı onayladı): tek Firebase projesi; Debug derlemede toplama
+    kapalı**, olaylar yalnızca `-FIRDebugEnabled` ile DebugView'a; GA4'te Developer traffic
+    data filter'ı (property ortak, Mert'e haber verilerek; A8). Elenenler: ayrı Debug projesi
+    (iki plist, yapı betiği; bu ölçekte getirisi yok), hiçbir şey yapmamak (iOS'un az
+    kullanıcısı varken deneme açılışları raporları bozar). Not: Android'de Debug ayrımı yok
+    (`lib/main.dart`), Mert'in deneme çalıştırmaları gerçek raporlara gidiyor.
   - iOS'a özgü olaylar (A6).
 - **Konu anlatımı:** parçalarla birlikte, koddan alıntılarla, UIKit karşılıklarıyla.
 - **Bitti sayılır:** iOS olayları GA4'te Android'inkilerle aynı adlarla görünüyor;
