@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A4 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A5) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A5 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A6) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1341,9 +1341,27 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       main actor-isolated property" (uygulama hedefinin varsayılan izolasyonu); SDK
       `screen_view`'i tanıdı ("Logging screen view with screen name and screen class") ve
       sonraki olaylara `ga_screen` ekledi; bayraksız açılışta Firebase'ten log yok.
-  - [ ] A5 Ekran görüntülemeleri (kullanıcı): Firebase'in otomatik ekran raporlamasını
+  - [x] A5 Ekran görüntülemeleri (kullanıcı): Firebase'in otomatik ekran raporlamasını
     kapatmak (SwiftUI'da hosting controller adları anlamsız), sekmeler ve itilen ekranlar
     için elle `screen_view`. Konu: SwiftUI'da görünürlük (`onAppear`, sekme seçimi).
+    - Claude'un denemesi (2026-11-25, geçici UI testi + olayları sistem loguna yazan izleyici,
+      sonra geri alındı): `.analyticsScreen(_:)` (`onAppear`'da `screen_view`) `RouteStack`'te
+      kökte (`tab.screenName`) ve hedeflerde (`route.screenName`), iki sheet'te (YolTarifi,
+      YerArama). Her geçişte tam bir olay: açılış, sekme değişimi (dönülen sekmeler dahil),
+      itme, geri, sekmeye yeniden dokunup köke dönme, programatik geçiş (Haritada göster →
+      Harita; "Geri" → Anasayfa yığınında açık kalan EtkinlikDetay). Sheet açılınca olay var,
+      kapanınca yok; arka plan/ön plan olay üretmiyor. İlk koşuda sekme dokunuşları olay
+      vermemiş gibiydi: Hatlar'daki arama klavyesi tab bar'ı kapatmış, dokunuşlar işlememişti
+      (testte her geçiş doğrulanınca düzeldi). `FirebaseAutomaticScreenReportingEnabled = NO`
+      ile "screen reporting is enabled" ve "Tracking view controller" logları ve UMP'nin
+      otomatik `screen_view`'i kayboluyor.
+    - Android'den farklar: geri dönüşte Android kökte "/" gönderiyor, iOS sekme adını;
+      Android haritaya atlarken itilen ekranları kapatıyor, iOS'ta sekme yığınları kalıyor;
+      "Lisanslar" yalnızca iOS'ta. Sheet kapanınca alttaki ekran yeniden gönderilmiyor:
+      sonraki olaylarda `ga_screen` bir süre sheet'in adı kalır (Android sayfa kapanınca
+      önceki route'u gönderiyor). Şimdilik kabul.
+    - 2026-11-25: kullanıcı yazdı (Info.plist anahtarı, `Analytics/AnalyticsScreen.swift`, `RouteStack`'te
+      iki satır, iki sheet); kod denemedekiyle aynı, derleme uyarısız.
   - [ ] A6 Olayları bağlamak (birlikte): Android'deki olayların iOS karşılıkları
     (`MapModel.startTrip`, nokta seçimi, hat görüntüleme, favoriler, etkinlikler,
     değerlendirme isteği). iOS'a özgü adaylar: yolculuk başladı/bitti (nasıl bitti), widget

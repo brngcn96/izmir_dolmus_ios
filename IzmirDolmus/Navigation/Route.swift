@@ -31,9 +31,11 @@ struct RouteStack<Root: View>: View {
         // arkasında kalıyordu.
         NavigationStack(path: path) {
             root
+                .analyticsScreen(tab.screenName)
                 .adBanner(banner != nil, isCollapsible: banner == .collapsible)
                 .navigationDestination(for: Route.self) { route in
                     destination(for: route)
+                        .analyticsScreen(route.screenName)
                 }
         }
         .environment(\.routeTransitions, transitions)

@@ -101,6 +101,7 @@ struct MapScreen: View {
                 model.setProbe(place.coordinate, label: place.label, data: store.data)
             }
             .presentationBackground(Color.canvas)
+            .analyticsScreen("YerArama")
         }
         .alert("Konum", isPresented: Binding(get: { locationError != nil }, set: { if !$0 { locationError = nil } })) {
             Button("Tamam", role: .cancel) {}

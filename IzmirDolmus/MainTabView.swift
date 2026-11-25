@@ -40,6 +40,7 @@ struct MainTabView: View {
         .sheet(item: $router.tripDraft) { draft in
             TripPlannerView(draft: draft)
                 .presentationBackground(Color.canvas)
+                .analyticsScreen("YolTarifi")
         }
         // Yol tarifi görülüp haritadan çıkılırken değerlendirme istenebilir. İstek
         // burada: `requestReview` her environment güncellemesinde "değişmiş" sayılıyor,
