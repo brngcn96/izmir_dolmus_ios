@@ -16,9 +16,12 @@ enum AppEnvironment {
     private static let keepsUITestData = ProcessInfo.processInfo.arguments.contains("-uiTestingKeepData")
     /// Reklamsız açılış (`-noAds`): mağaza ekran görüntüleri gerçek veriyle ama banner'sız.
     static let isAdFree = ProcessInfo.processInfo.arguments.contains("-noAds")
+    /// Analitik: Debug'da yalnızca `-FIRDebugEnabled` ile (olaylar DebugView'a), UI testinde hiç.
+    static let collectsAnalytics = !isUITesting && ProcessInfo.processInfo.arguments.contains("-FIRDebugEnabled")
     #else
     static let isUITesting = false
     static let isAdFree = false
+    static let collectsAnalytics = true
     #endif
 
     static let defaults: UserDefaults = {

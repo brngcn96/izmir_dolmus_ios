@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A2) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A2 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A3) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1294,9 +1294,33 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     bağımlılık yok. Projede `-ObjC` yok; Firebase'in kurulum sayfası Analytics için istiyor (biri
     koşulsuz, biri "transitively" diyor), A2'de çalışırken denenir. Boyut A2'de, kod Firebase'i
     çağırınca 1.0.1 arşiviyle karşılaştırılır.
-  - [ ] A2 Başlatma (kullanıcı yazar): `FirebaseApp.configure()` ve ortamlar. UI test
+  - [x] A2 Başlatma (kullanıcı yazar): `FirebaseApp.configure()` ve ortamlar. UI test
     modunda toplama kapalı; Debug'da DebugView (`-FIRDebugEnabled`); Release'te gerçek
     veri. Konu: uygulama yaşam döngüsünde başlatma yeri, `AppEnvironment`.
+    - Claude'un denemesi (2026-11-25, iPhone 17e simülatörü, sonra geri alındı): plist
+      `IzmirDolmus/` altına (eşitlenen klasör, yalnızca uygulama hedefine girer);
+      `AppDelegate` + `@UIApplicationDelegateAdaptor`; `AppEnvironment.collectsAnalytics`
+      (Release'te `true`; Debug'da `!isUITesting && -FIRDebugEnabled`) yanlışsa `configure()`
+      hiç çağrılmaz. Bayraksız Debug açılışında Firebase'ten tek log yok.
+    - **`-ObjC` gerekli:** onsuz derleme geçiyor ama binary'de `FIRAnalytics` ve `APM…`
+      sınıfları yok (kod onları doğrudan çağırmıyor, linker static arşivden almıyor),
+      Analytics hiç başlamıyor; yalnızca FirebaseCore logu var. `OTHER_LDFLAGS = -ObjC` ile
+      "Analytics v.13.2.0 started", "GoogleAppMeasurementIdentitySupport dependency is not
+      currently linked. IDFA will not be accessible.", "Conversion service disabled.
+      GoogleAdsOnDeviceConversion framework is not linked.", `first_open` "Marking event as
+      debug and real-time", yükleme 204. Debug simülatör dylib'i 16,71 → 18,40 MB.
+    - Gözlemler: `-FIRDebugEnabled` kullanıcı ayarlarına `/google/firebase/debug_mode = 1`
+      yazıyor (kalıcı; `-FIRDebugDisabled` kapatır). Otomatik ekran raporlaması UMP'nin
+      `UMPConsentViewController`'ını `screen_view` olarak kaydetti (A5). UMP'den `_tcf` olayı
+      geliyor (A7). GoogleUtilities App Delegate Proxy'yi kendiliğinden kuruyor
+      (`GoogleUtilitiesAppDelegateProxyEnabled` ile kapatılabilir).
+    - 2026-11-25: kullanıcı yazdı (plist, `-ObjC` yalnızca uygulama hedefinin Debug ve Release'ine,
+      `AppDelegate`, `collectsAnalytics`, şemaya `-FIRDebugEnabled`). Claude'un doğrulaması (iPhone
+      17e): `-FIRDebugEnabled` ile Analytics başladı, IDFA ve OnDeviceConversion bağlı değil,
+      `first_open`/`session_start`/`user_engagement`; `-uiTesting -FIRDebugEnabled` ile Firebase'ten
+      tek log yok. Plist repo'da (repo özel; Firebase'e göre gizli değil, Android'de de öyle).
+      Şemadaki argüman repo'ya kapalı girdi; DebugView için Xcode'da işaretlenir. Release
+      derlemesi ve arşiv taraması A8'de.
   - [ ] A3 Olay modeli (Claude, DolmusCore): Firebase'e bağımlı olmayan `AnalyticsEvent`:
     ad, parametreler, kırpma; Android'le aynı adlar. Testleri ile. Konu: alan modelini
     SDK'dan ayırmak.

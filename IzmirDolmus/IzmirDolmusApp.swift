@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct IzmirDolmusApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store = DataStore()
     @State private var router = Router()
     @State private var user = UserStore()
