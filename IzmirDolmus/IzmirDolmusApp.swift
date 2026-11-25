@@ -25,6 +25,7 @@ struct IzmirDolmusApp: App {
                 .environment(journeySession)
                 .environment(review)
                 .environment(ads)
+                .environment(\.analytics, AppEnvironment.analytics)
         }
     }
 }

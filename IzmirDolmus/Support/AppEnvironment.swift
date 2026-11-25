@@ -24,6 +24,9 @@ enum AppEnvironment {
     static let collectsAnalytics = true
     #endif
 
+    /// Olayların gideceği yer: `collectsAnalytics` ise Firebase, değilse hiçbir yer.
+    static let analytics: any AnalyticsTracker = collectsAnalytics ? FirebaseTracker() : DisabledTracker()
+
     static let defaults: UserDefaults = {
         #if DEBUG
         if isUITesting, let suite = UserDefaults(suiteName: uiTestSuite) {

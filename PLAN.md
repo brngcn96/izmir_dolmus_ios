@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A3 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A4) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A4 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A5) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1330,9 +1330,17 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       karakter bölünmez (Dart'ın `substring`'i vekil çiftini bölebilir). Ad kuralları SDK'nın
       `FIRAnalytics.h` belgesinden; `init` geçersiz adda `assert` eder. `AnalyticsEventTests`
       (15 test): Android'le aynı ad kümesi, her olayın parametreleri, kırpma, ad kuralları.
-  - [ ] A4 İzleyici ve enjeksiyon (kullanıcı yazar): protokol, Firebase'e gönderen ve
+  - [x] A4 İzleyici ve enjeksiyon (kullanıcı yazar): protokol, Firebase'e gönderen ve
     testte hiçbir şey yapmayan iki uygulaması; SwiftUI environment ile dağıtım. Konu:
     environment ve protokolle bağımlılık; UIKit'teki singleton/delegate karşılığı.
+    - 2026-11-25: kullanıcı yazdı, `IzmirDolmus/Analytics/`: `nonisolated protocol
+      AnalyticsTracker: Sendable` (WeatherProvider deseni), `DisabledTracker`, `FirebaseTracker`
+      (`Value` → `Any` tek yerde), `@Entry var analytics` varsayılanı `DisabledTracker()`
+      (önizleme sessiz); `AppEnvironment.analytics` kökte environment'a veriliyor, view olmayan
+      kod da ona ulaşabilir. Denemede: `nonisolated` olmayan uzantıda "cannot form key path to
+      main actor-isolated property" (uygulama hedefinin varsayılan izolasyonu); SDK
+      `screen_view`'i tanıdı ("Logging screen view with screen name and screen class") ve
+      sonraki olaylara `ga_screen` ekledi; bayraksız açılışta Firebase'ten log yok.
   - [ ] A5 Ekran görüntülemeleri (kullanıcı): Firebase'in otomatik ekran raporlamasını
     kapatmak (SwiftUI'da hosting controller adları anlamsız), sekmeler ve itilen ekranlar
     için elle `screen_view`. Konu: SwiftUI'da görünürlük (`onAppear`, sekme seçimi).
