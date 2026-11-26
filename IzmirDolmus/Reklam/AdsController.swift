@@ -24,6 +24,7 @@ final class AdsController: NSObject {
 
     private let isEnabled: Bool
     private let defaults: UserDefaults
+    private let analytics: any AnalyticsTracker
     private var policy: AdPolicy {
         didSet { save() }
     }
@@ -46,9 +47,14 @@ final class AdsController: NSObject {
 
     private var isShowingFullScreen = false
 
-    init(isEnabled: Bool = !AppEnvironment.isUITesting && !AppEnvironment.isAdFree, defaults: UserDefaults = AppEnvironment.defaults) {
+    init(
+        isEnabled: Bool = !AppEnvironment.isUITesting && !AppEnvironment.isAdFree,
+        defaults: UserDefaults = AppEnvironment.defaults,
+        analytics: any AnalyticsTracker = AppEnvironment.analytics
+    ) {
         self.isEnabled = isEnabled
         self.defaults = defaults
+        self.analytics = analytics
         policy = AdPolicy(
             isFirstLaunchDone: defaults.bool(forKey: Keys.firstLaunchDone),
             appOpenDay: defaults.string(forKey: Keys.appOpenDay),
@@ -65,6 +71,7 @@ final class AdsController: NSObject {
         guard isEnabled else { return }
         Task {
             await updateConsent()
+            syncAnalyticsConsent()
             startIfAllowed()
             guard canRequestAds else { return }
             loadIfNeeded()
@@ -79,6 +86,7 @@ final class AdsController: NSObject {
         let activatedAt = Date.now
         Task {
             await updateConsent()
+            syncAnalyticsConsent()
             await requestTrackingIfNeeded()
             startIfAllowed()
             guard canRequestAds else { return }
@@ -117,6 +125,7 @@ final class AdsController: NSObject {
     func presentPrivacyOptions() async {
         try? await ConsentForm.presentPrivacyOptionsForm(from: nil)
         isPrivacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        syncAnalyticsConsent()
         startIfAllowed()
     }
 
@@ -158,6 +167,17 @@ final class AdsController: NSObject {
         if status != .notDetermined {
             lastPromptAt = .now
         }
+    }
+
+    /// UMP'nin kaydettiği TCF rızasını analitiğe aktarır (bkz. `AnalyticsConsent`). UMP
+    /// anahtarları her zaman `UserDefaults.standard`'a yazar; UI testinin ayrı alanına değil.
+    /// `integer(forKey:)`: değer sayı da olabilir dizgi de ("1"); yoksa 0, yani GDPR yok.
+    private func syncAnalyticsConsent() {
+        let tcf = UserDefaults.standard
+        analytics.setAnalyticsStorage(allowed: AnalyticsConsent.allowsAnalyticsStorage(
+            gdprApplies: tcf.integer(forKey: "IABTCF_gdprApplies"),
+            purposeConsents: tcf.string(forKey: "IABTCF_PurposeConsents")
+        ))
     }
 
     private func startIfAllowed() {

@@ -122,14 +122,20 @@ full-screen ads in the first session after installing. The App Tracking Transpar
 prompt is shown once, after the location permission has been answered; ads also work
 without tracking permission. Where consent is required (EEA, UK), Google's consent
 form is shown, and Settings > Hakkında > "Reklam gizlilik seçenekleri" lets the user
-change it. No analytics.
+change it.
+
+Analytics: Firebase Analytics measures app usage (screens, searches) without IDFA; it
+is not used for tracking.
 ```
 
 ## Uygulama gizliliği (App Privacy) cevapları
 
-Sürüm 1.0, reklamlı. Uygulamanın kendi topladıkları (geri bildirim, hava durumu için
-yaklaşık konum) ile Google Mobile Ads 13.12.0 ve UMP 3.1.0'ın gizlilik manifestlerinde
-beyan ettikleri birleştirildi; SDK güncellenince manifestlere yeniden bakılmalı.
+Sürüm 1.0, reklamlı; Faz A'dan (1.0.2) itibaren Firebase Analytics da var. Uygulamanın
+kendi topladıkları (geri bildirim, hava durumu için yaklaşık konum, analitik olayları)
+ile Google Mobile Ads 13.12.0 ve UMP 3.1.0'ın gizlilik manifestlerinde beyan ettikleri
+birleştirildi; SDK güncellenince manifestlere yeniden bakılmalı. Firebase Analytics
+13.2.0 manifest getirmiyor (Google: "not subject to the May 1, 2024 requirements and
+does not include a privacy manifest"); topladıkları aşağıda elle eklendi.
 Amaçların App Store Connect'teki adları: Third-Party Advertising, Developer's
 Advertising or Marketing, Analytics, App Functionality.
 
@@ -139,12 +145,15 @@ Advertising or Marketing, Analytics, App Functionality.
   (AdMob). İzleme: Hayır.
 - **Kullanıcı içeriği › Diğer kullanıcı içeriği** (geri bildirim notu ve cevapları):
   Uygulama işlevi. İlişkilendirilmez. İzleme: Hayır.
-- **Tanımlayıcılar › Cihaz kimliği** (reklam kimliği, izin verilirse): Üçüncü taraf
+- **Tanımlayıcılar › Cihaz kimliği** (reklam kimliği yalnızca izin verilirse ve yalnızca
+  AdMob'da; Firebase Analytics'in uygulamaya özgü rastgele kimliği): Üçüncü taraf
   reklamcılığı, Geliştiricinin reklamcılığı, Analiz. İlişkilendirilir: **Evet**.
   İzleme: **Evet**.
-- **Kullanım verileri › Ürün etkileşimi**: Üçüncü taraf reklamcılığı, Geliştiricinin
-  reklamcılığı, Analiz, Uygulama işlevi (rıza formu). İlişkilendirilir: **Evet**.
-  İzleme: Hayır.
+- **Kullanım verileri › Ürün etkileşimi** (analitikte açılan ekranlar, görüntülenen hat ve
+  etkinlikler, favoriler): Üçüncü taraf reklamcılığı, Geliştiricinin reklamcılığı, Analiz,
+  Uygulama işlevi (rıza formu). İlişkilendirilir: **Evet** (AdMob). İzleme: Hayır.
+- **Arama geçmişi** (1.0.2'de yeni; nereden–nereye aramalarındaki ve seçilen yerlerin
+  adları, analitik olaylarında): Analiz. İlişkilendirilmez. İzleme: Hayır.
 - **Kullanım verileri › Reklam verileri**: Üçüncü taraf reklamcılığı, Geliştiricinin
   reklamcılığı, Analiz. İlişkilendirilir: **Evet**. İzleme: Hayır.
 - **Tanılama › Çökme verileri**: Analiz. İlişkilendirilmez. İzleme: Hayır.
@@ -156,5 +165,7 @@ Advertising or Marketing, Analytics, App Functionality.
 
 Cihaz kimliği izleme için kullanıldığından ürün sayfasında "Sizi İzlemek İçin
 Kullanılan Veriler" bölümü çıkar; uygulama bunun için izleme izni (ATT) ister.
-Uygulamanın kendi gizlilik manifesti (`IzmirDolmus/PrivacyInfo.xcprivacy`) yalnızca
-uygulamanın kendi topladıklarını beyan eder; SDK'larınki kendi paketlerinde.
+Uygulamanın kendi gizlilik manifesti (`IzmirDolmus/PrivacyInfo.xcprivacy`) uygulamanın
+kendi topladıklarını beyan eder; analitik olaylarını (ürün etkileşimi, arama geçmişi,
+cihaz kimliği, yaklaşık konuma Analiz amacı) da, çünkü Firebase Analytics'in manifesti
+yok. Diğer SDK'larınki kendi paketlerinde.

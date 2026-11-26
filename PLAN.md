@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A6 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A7) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A7 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını bekleniyor; sıradaki A8) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1385,11 +1385,40 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       `dismissed`, `timeout`, `replaced` çalışırken görülmedi, A8'de yeniden. Paket testleri 136.
     - Android'den farklar: `event_view` her açılışta (Anasayfa kartından da), Android yalnızca
       Etkinlikler listesinden; `place_view` haritadaki noktalara ve Önemli Noktalar'a da.
-  - [ ] A7 Rıza ve gizlilik (birlikte): UMP'nin rıza sonucunu Firebase Consent Mode'a
+  - [x] A7 Rıza ve gizlilik (birlikte): UMP'nin rıza sonucunu Firebase Consent Mode'a
     aktarmak (AB/Birleşik Krallık; uygulama şimdilik yalnızca Türkiye mağazasında ama doğru
     kurulsun), ATT ile ilişki, Firebase SDK'sının gizlilik manifesti, App Privacy
     cevaplarının güncellenmesi, gizlilik politikasının iPhone bölümü (Flutter repo'su,
     yayını Mert yapar), inceleme notu.
+    - 2026-11-26 (kararlar kullanıcıyla, kodu Claude yazdı):
+      - Manifest: Google'a göre Analytics SDK'sı "not subject to the May 1, 2024 requirements
+        and does not include a privacy manifest"; 13.2.0 ikililerinde yok. GoogleAppMeasurement
+        required-reason API'lerini doğrudan değil GoogleUtilities üzerinden kullanıyor
+        (harici sembollerde yalnızca `NSProcessInfo`; manifestleri uygulamada). A8'de arşivde
+        yeniden bakılacak.
+      - Rıza: GoogleAppMeasurement UMP'nin TCF anahtarlarını okuyor (`IABTCF_*`, `_tcf`
+        olayı); Google'a göre TCF'ten yalnızca reklam izinleri çıkıyor, `analytics_storage`
+        çıkmıyor. `AnalyticsConsent.allowsAnalyticsStorage` (DolmusCore, testli): GDPR yoksa
+        izin var, varsa TCF 1. amaç. `AdsController.syncAnalyticsConsent` UMP akışından ve
+        gizlilik seçeneklerinden sonra `AnalyticsTracker.setAnalyticsStorage` →
+        `Analytics.setConsent`. Info.plist'e varsayılan konmadı (Türkiye'de UMP çevrimdışı
+        kalırsa analitik kapanmasın).
+      - Doğrulama (geçici UI testi, UMP test coğrafyası AB, reklamlar açık): "Do not consent" →
+        `IABTCF_PurposeConsents=00000000000` → "analytics_storage is denied"; "Consent" →
+        izleme açıklaması ve ATT'den sonra "analytics_storage is granted". Türkiye'de UMP'nin
+        "rıza gerekli" demesi GDPR değil, AdMob'daki izleme izni açıklama mesajı. SDK'nın
+        "ad_storage is ..." satırı her durumda granted; TCF'ten çıkan reklam izinleri ayrı
+        tutuluyor olabilir (`consent_settings_tcf`), doğrulanmadı. Launch argument'la verilen
+        TCF değerleri dizgi olduğundan `integer(forKey:)` ile okunuyor.
+      - Gizlilik: `PrivacyInfo.xcprivacy`'ye ürün etkileşimi, arama geçmişi, cihaz kimliği
+        (Analiz, ilişkilendirilmez, izleme yok) ve yaklaşık konuma Analiz amacı (plistlib ile,
+        kanonik XML). `AppStore/metadata-tr.md`: App Privacy'ye **Arama geçmişi** (Analiz,
+        ilişkilendirilmez), diğer türlere açıklama; inceleme notunda "No analytics" yerine
+        Firebase Analytics cümlesi. App Store Connect'e girişi kullanıcı A9'da yapar.
+      - Gizlilik politikası (Mert yayınlar): Firebase Analytics maddesi "Her iki sürüm"e taşınır;
+        metin kullanıcıya verildi (açılan ekranlar, aramalardaki yer adları, hat ve etkinlikler,
+        favoriler; koordinat yok, IP'den yaklaşık konum; uygulamaya özgü rastgele kimlik,
+        iPhone'da IDFA yok; rıza bölgelerinde saklama reddedilirse kimlik kullanılmaz).
   - [ ] A8 Doğrulama: DebugView'da olayların akışı, UI testleri (toplama kapalı), Release
     arşivinde manifest ve ayarların taranması.
   - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).

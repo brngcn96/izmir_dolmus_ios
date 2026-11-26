@@ -14,6 +14,11 @@ nonisolated struct FirebaseTracker: AnalyticsTracker {
     func log(_ event: AnalyticsEvent) {
         Analytics.logEvent(event.name, parameters: event.parameters.mapValues(\.firebaseValue))
     }
+
+    /// Değer SDK'da kalıcıdır: bir sonraki açılışta rıza akışı bitene kadar da geçerli.
+    func setAnalyticsStorage(allowed: Bool) {
+        Analytics.setConsent([.analyticsStorage: allowed ? .granted : .denied])
+    }
 }
 
 nonisolated private extension AnalyticsEvent.Value {

@@ -12,6 +12,8 @@ import SwiftUI
 /// Firebase'e gönderen de olabilir, hiçbir şey yapmayan da (bkz. `AppEnvironment.analytics`).
 nonisolated protocol AnalyticsTracker: Sendable {
     func log(_ event: AnalyticsEvent)
+    /// Analitik için cihazda kimlik saklama izni (`analytics_storage`); bkz. `AnalyticsConsent`.
+    func setAnalyticsStorage(allowed: Bool)
 }
 
 extension AnalyticsTracker {
@@ -25,6 +27,7 @@ extension AnalyticsTracker {
 /// ve önizlemelerde.
 nonisolated struct DisabledTracker: AnalyticsTracker {
     func log(_ event: AnalyticsEvent) {}
+    func setAnalyticsStorage(allowed: Bool) {}
 }
 
 extension EnvironmentValues {
