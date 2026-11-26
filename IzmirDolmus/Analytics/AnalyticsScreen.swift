@@ -38,6 +38,13 @@ extension View {
     func analyticsScreen(_ name: String) -> some View {
         modifier(AnalyticsScreenModifier(name: name))
     }
+
+    /// `event`'i bu view ilk göründüğünde bir kez gönderir: geri dönüşte ya da sekmeye
+    /// dönünce tekrar göndermez (`onAppear` her görünüşte çalışır). View yığından
+    /// çıkıp yeniden açılırsa yeni bir view'dır, yine gönderir.
+    func analyticsOnFirstAppear(_ event: AnalyticsEvent) -> some View {
+        modifier(FirstAppearEventModifier(event: event))
+    }
 }
 
 private struct AnalyticsScreenModifier: ViewModifier {
@@ -46,5 +53,20 @@ private struct AnalyticsScreenModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onAppear { analytics.log(.screenView(name)) }
+    }
+}
+
+private struct FirstAppearEventModifier: ViewModifier {
+    let event: AnalyticsEvent
+    @Environment(\.analytics) private var analytics
+    /// View'ın kimliği sürdükçe (yığında durdukça) korunur.
+    @State private var didLog = false
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard !didLog else { return }
+            didLog = true
+            analytics.log(event)
+        }
     }
 }

@@ -10,6 +10,7 @@ struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(JourneySession.self) private var journeySession
     @Environment(AdsController.self) private var ads
+    @Environment(\.analytics) private var analytics
 
     /// Tanıtım görüldü mü (Flutter'daki `onboarding_done` bayrağıyla aynı ad).
     @AppStorage("onboarding_done", store: AppEnvironment.defaults) private var isOnboardingDone = false
@@ -84,6 +85,7 @@ struct RootView: View {
         // Widget'a dokununca uygulama `izmirdolmus://…` adresiyle açılır.
         .onOpenURL { url in
             if let link = DeepLink(url: url) {
+                analytics.log(.deepLinkOpen(link, source: .url))
                 ads.noteExternalOpen()
                 router.open(link, home: user.home, work: user.work, journey: journeySession.current)
             }
@@ -93,6 +95,7 @@ struct RootView: View {
         .onChange(of: PendingDeepLink.shared.link, initial: true) { _, link in
             guard let link else { return }
             PendingDeepLink.shared.link = nil
+            analytics.log(.deepLinkOpen(link, source: .control))
             ads.noteExternalOpen()
             router.open(link, home: user.home, work: user.work, journey: journeySession.current)
         }

@@ -10,6 +10,7 @@ struct HatDestinationView: View {
     var body: some View {
         if let hat = store.data.hat(id: hatID) {
             HatDetailView(hat: hat)
+                .analyticsOnFirstAppear(.hatView(id: hat.id, name: hat.name, source: .detail))
                 .safeAreaInset(edge: .bottom) {
                     // Yüzen kontrol içeriğin üstünde durur; yazısı sınırsız
                     // büyürse ekranı kaplar, bu yüzden bir yerde durdurulur.

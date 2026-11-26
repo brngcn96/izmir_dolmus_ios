@@ -97,6 +97,61 @@ extension AnalyticsEvent {
     }
 }
 
+// MARK: - Yalnızca iOS'ta olan olaylar (Android'de karşılığı yok)
+
+extension AnalyticsEvent {
+    /// Yolculuk modu başladı; `rides` binilecek dolmuş sayısı.
+    public static func journeyStart(from: String, to: String, rides: Int) -> AnalyticsEvent {
+        AnalyticsEvent("journey_start", ["from": .string(from), "to": .string(to), "rides": .int(rides)])
+    }
+
+    /// Yolculuğun nasıl bittiği.
+    public enum JourneyEndReason: String, Sendable, CaseIterable {
+        /// Varış noktasına gelindi.
+        case arrived
+        /// Kullanıcı yolculuğu bitirdi.
+        case stopped
+        /// Canlı Etkinlik kilit ekranından kaldırıldı (ya da sistem bitirdi).
+        case dismissed
+        /// Azami süre doldu.
+        case timeout
+        /// Yerine yeni bir yolculuk başlatıldı.
+        case replaced
+    }
+
+    public static func journeyEnd(reason: JourneyEndReason) -> AnalyticsEvent {
+        AnalyticsEvent("journey_end", ["reason": .string(reason.rawValue)])
+    }
+
+    /// Uygulamayı kendi adresiyle açan şey.
+    public enum DeepLinkSource: String, Sendable {
+        /// `izmirdolmus://` adresi: widget ya da Live Activity.
+        case url
+        /// Denetim Merkezi kontrolü.
+        case control
+    }
+
+    /// Uygulama bir widget'tan, Live Activity'den ya da Denetim Merkezi'nden açıldı.
+    public static func deepLinkOpen(_ link: DeepLink, source: DeepLinkSource) -> AnalyticsEvent {
+        AnalyticsEvent("deep_link_open", ["target": .string(link.analyticsTarget), "source": .string(source.rawValue)])
+    }
+}
+
+extension DeepLink {
+    /// `deep_link_open` olayındaki `target`.
+    var analyticsTarget: String {
+        switch self {
+        case .commute(.toHome): "commute_home"
+        case .commute(.toWork): "commute_work"
+        case .hat: "hat"
+        case .tripPlanner: "plan"
+        case .goHome: "go_home"
+        case .settings: "settings"
+        case .journey: "journey"
+        }
+    }
+}
+
 // MARK: - Firebase'in kuralları
 
 extension AnalyticsEvent {

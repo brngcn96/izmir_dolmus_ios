@@ -21,13 +21,13 @@ struct FavoritesView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button("Favorilerden çıkar", systemImage: "star.slash", role: .destructive) {
-                            user.toggleFavorite(hat.id)
+                            user.toggleFavorite(hat)
                         }
                     }
                     // VoiceOver'da basılı tutma menüsünün karşılığı.
                     .accessibilityActions {
                         Button("Favorilerden çıkar") {
-                            user.toggleFavorite(hat.id)
+                            user.toggleFavorite(hat)
                         }
                     }
                 }

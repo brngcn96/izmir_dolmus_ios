@@ -25,9 +25,11 @@ final class UserStore {
     }
 
     private let defaults: UserDefaults
+    private let analytics: any AnalyticsTracker
 
-    init(defaults: UserDefaults = AppEnvironment.defaults) {
+    init(defaults: UserDefaults = AppEnvironment.defaults, analytics: any AnalyticsTracker = AppEnvironment.analytics) {
         self.defaults = defaults
+        self.analytics = analytics
         favoriteHatIDs = defaults.stringArray(forKey: Keys.favorites) ?? []
         home = defaults.codable(PlacePoint.self, forKey: Keys.home)
         work = defaults.codable(PlacePoint.self, forKey: Keys.work)
@@ -38,13 +40,15 @@ final class UserStore {
         favoriteHatIDs.contains(hatID)
     }
 
-    /// Favori değilse başa ekler, favoriyse çıkarır.
-    func toggleFavorite(_ hatID: String) {
-        if let index = favoriteHatIDs.firstIndex(of: hatID) {
+    /// Favori değilse başa ekler, favoriyse çıkarır. Olay burada gider: hangi düğmeden
+    /// basılırsa basılsın (hat detayı, Favoriler'deki menü) bir kez.
+    func toggleFavorite(_ hat: DolmusHat) {
+        if let index = favoriteHatIDs.firstIndex(of: hat.id) {
             favoriteHatIDs.remove(at: index)
         } else {
-            favoriteHatIDs.insert(hatID, at: 0)
+            favoriteHatIDs.insert(hat.id, at: 0)
         }
+        analytics.log(.favorite(id: hat.id, name: hat.name, added: isFavorite(hat.id)))
     }
 
     /// Yeri listenin başına koyar; aynı adlı eski kaydı siler, en çok 8 tane tutar.

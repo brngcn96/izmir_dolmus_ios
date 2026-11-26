@@ -16,9 +16,11 @@ final class ReviewStore {
     private(set) var isRequested = false
 
     private let defaults: UserDefaults
+    private let analytics: any AnalyticsTracker
 
-    init(defaults: UserDefaults = AppEnvironment.defaults) {
+    init(defaults: UserDefaults = AppEnvironment.defaults, analytics: any AnalyticsTracker = AppEnvironment.analytics) {
         self.defaults = defaults
+        self.analytics = analytics
         policy = ReviewPolicy(
             firstDay: defaults.string(forKey: Keys.firstDay),
             trips: defaults.integer(forKey: Keys.trips),
@@ -43,6 +45,8 @@ final class ReviewStore {
         isPending = false
         guard policy.canAsk(now: .now) else { return }
         policy.noteAttempt(now: .now)
+        // Android'deki gibi istekten önce; `attempts` bu denemeyi de sayıyor (Android'de `attempts + 1`).
+        analytics.log(.reviewRequest(attempt: policy.attempts))
         isRequested = true
     }
 

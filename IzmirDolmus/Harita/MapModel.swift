@@ -89,6 +89,15 @@ final class MapModel {
     /// Dolmuş bacaklarının renkleri, sırayla.
     static let rideColors: [Color] = [Color(hex: 0x1565C0), Color(hex: 0xE65100), Color(hex: 0x6A1B9A)]
 
+    // MARK: Analitik
+
+    /// Olayların gittiği yer; view olmadığı için environment'tan değil init'ten gelir.
+    private let analytics: any AnalyticsTracker
+
+    init(analytics: any AnalyticsTracker = AppEnvironment.analytics) {
+        self.analytics = analytics
+    }
+
     var selectedJourney: Journey? {
         journeys.indices.contains(journeyIndex) ? journeys[journeyIndex] : nil
     }
@@ -112,6 +121,14 @@ final class MapModel {
     }
 
     // MARK: Seçilen nokta
+
+    /// Kullanıcının seçtiği adı belli bir yer (arama, Önemli Noktalar, Ev/İş, başka
+    /// sekmeden "Haritada göster"): `place_view` gönderir ve noktayı işaretler. Uzun
+    /// basma ve "Konumum" doğrudan `setProbe` kullanır; Android de onları saymıyor.
+    func showPlace(_ coordinate: Coordinate, label: String, data: DolmusData) {
+        analytics.log(.placeView(label))
+        setProbe(coordinate, label: label, data: data)
+    }
 
     /// Noktayı işaretler, yakınından geçen hatları bulur ve noktayı ortalar.
     func setProbe(_ coordinate: Coordinate, label: String, data: DolmusData) {
@@ -167,6 +184,7 @@ final class MapModel {
     /// güzergah (gidiş/dönüş/varyant) önce gösterilir.
     func showHat(_ hatID: String, data: DolmusData) {
         guard let hat = data.hat(id: hatID) else { return }
+        analytics.log(.hatView(id: hat.id, name: hat.name, source: .map))
         clearTrip()
         self.hat = hat
         geoms = data.geoms(for: hatID)
@@ -265,6 +283,7 @@ final class MapModel {
 
         let planner = await journeyPlanner(data: data)
         let found = await planner.planTrip(from: from.coordinate, to: to.coordinate, data: data)
+        analytics.log(AnalyticsEvent.routeSearch(from: from.label, to: to.label, results: found.count))
         // Bu arada başka bir yol tarifi ya da görünüm seçildiyse sonucu bırak.
         guard tripFrom == from, tripTo == to else { return }
         isPlanning = false

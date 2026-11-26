@@ -52,6 +52,7 @@ final class JourneySession {
     private var sent: (state: State, date: Date)?
 
     private let defaults: UserDefaults
+    private let analytics: any AnalyticsTracker
     private static let key = "journey_v1"
     /// Bu süre güncelleme gelmezse kart "bayat" sayılır (konum kesildi, uygulama durdu).
     static let staleAfter: TimeInterval = 5 * 60
@@ -62,8 +63,9 @@ final class JourneySession {
     /// bitirir; kapalıysa bu sınır olmadan yolculuk günler sonra bile sürerdi.
     static let maxDuration: TimeInterval = 4 * 3600
 
-    init(defaults: UserDefaults = AppEnvironment.defaults) {
+    init(defaults: UserDefaults = AppEnvironment.defaults, analytics: any AnalyticsTracker = AppEnvironment.analytics) {
         self.defaults = defaults
+        self.analytics = analytics
         // Live Activity düğmeleri (`LiveActivityIntent`) uygulamanın sürecinde çalışır ve buraya gelir.
         JourneyActions.shared.advance = { [weak self] in self?.advance() }
         JourneyActions.shared.end = { [weak self] in self?.end() }
@@ -75,7 +77,7 @@ final class JourneySession {
     /// Yolculuğu başlatır. ActivityKit kuralı: Live Activity uygulama öndeyken başlar;
     /// arka planda konum oturumu da yalnızca öndeyken başlayabilir.
     func start(journey: Journey, from: PlacePoint, to: PlacePoint) {
-        finish(arrived: false)
+        finish(.replaced)
         let attributes = JourneyActivityAttributes(journey: journey, from: from, to: to)
         let tracker = JourneyTracker(journey: journey)
         let state = State(progress: tracker.progress)
@@ -101,6 +103,7 @@ final class JourneySession {
         sent = (state, .now)
         current = SavedJourney(journey: journey, from: from, to: to, activityID: activityID)
         save()
+        analytics.log(.journeyStart(from: from.label, to: to.label, rides: journey.rides.count))
         startTracking()
     }
 
@@ -114,7 +117,7 @@ final class JourneySession {
 
     /// Kullanıcı yolculuğu bitirdi: kart hemen kalkar, konum kapanır.
     func end() {
-        finish(arrived: false)
+        finish(.stopped)
     }
 
     // MARK: Konum
@@ -146,7 +149,7 @@ final class JourneySession {
         activityStateTask = Task { [weak self] in
             for await activityState in activity.activityStateUpdates {
                 if activityState == .dismissed || activityState == .ended {
-                    self?.finish(arrived: false, endActivity: false)
+                    self?.finish(.dismissed, endActivity: false)
                     return
                 }
             }
@@ -156,7 +159,7 @@ final class JourneySession {
     private func handle(_ fix: LocationFix) {
         guard var tracker else { return }
         if let current, Date.now.timeIntervalSince(current.startedAt) >= Self.maxDuration {
-            finish(arrived: false)
+            finish(.timeout)
             return
         }
         let events = tracker.update(with: fix)
@@ -176,7 +179,7 @@ final class JourneySession {
         }
         let alert = JourneyAlert(for: events, attributes: attributes)
         if progress.hasArrived {
-            finish(arrived: true, finalState: state, alert: alert)
+            finish(.arrived, finalState: state, alert: alert)
             return
         }
         guard alert != nil || Self.needsUpdate(from: sent, to: state) else { return }
@@ -189,8 +192,11 @@ final class JourneySession {
     }
 
     /// Yolculuğu kapatır: konum durur; kart varıldıysa beş dakika kalır, değilse hemen kalkar.
-    private func finish(arrived: Bool, finalState: State? = nil, alert: JourneyAlert? = nil, endActivity: Bool = true) {
+    /// Süren yolculuk yoksa bir şey yapmaz (olay da gitmez).
+    private func finish(_ reason: AnalyticsEvent.JourneyEndReason, finalState: State? = nil, alert: JourneyAlert? = nil, endActivity: Bool = true) {
         guard let current else { return }
+        let arrived = reason == .arrived
+        analytics.log(.journeyEnd(reason: reason))
         locationTask?.cancel()
         locationTask = nil
         activityStateTask?.cancel()

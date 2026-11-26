@@ -12,17 +12,24 @@ import Testing
         .eventView(title: "Konser", category: "Müzik"),
         .eventAction(title: "Konser", action: .directions),
         .reviewRequest(attempt: 1),
+        .journeyStart(from: "Bornova Metro", to: "Şirinyer", rides: 2),
+        .journeyEnd(reason: .arrived),
+        .deepLinkOpen(.journey, source: .url),
     ] + AnalyticsEvent.routeSearch(from: "Konak", to: "Bornova", results: 0)
+
+    static let androidNames: Set = [
+        "screen_view", "route_search", "route_no_result", "place_view", "hat_view",
+        "favorite_add", "favorite_remove", "event_view", "event_action", "review_request",
+    ]
+    /// Android'de karşılığı olmayanlar; eklemeden önce bilerek buraya yazılır.
+    static let iosOnlyNames: Set = ["journey_start", "journey_end", "deep_link_open"]
 
     // MARK: Android'le aynı adlar ve parametreler (`lib/analytics.dart`)
 
-    @Test("Android'deki bütün olay adları var, fazlası yok")
+    @Test("Android'deki bütün olay adları var; fazlası yalnızca iOS'a özgü olanlar")
     func sameEventNamesAsAndroid() {
-        let android: Set = [
-            "screen_view", "route_search", "route_no_result", "place_view", "hat_view",
-            "favorite_add", "favorite_remove", "event_view", "event_action", "review_request",
-        ]
-        #expect(Set(Self.samples.map(\.name)) == android)
+        #expect(Set(Self.samples.map(\.name)) == Self.androidNames.union(Self.iosOnlyNames))
+        #expect(Self.androidNames.isDisjoint(with: Self.iosOnlyNames))
     }
 
     @Test("Ekran görüntüleme: ad hem screen_name hem screen_class")
@@ -83,6 +90,38 @@ import Testing
         let event = AnalyticsEvent.reviewRequest(attempt: 2)
         #expect(event.name == "review_request")
         #expect(event.parameters == ["attempt": 2])
+    }
+
+    // MARK: Yalnızca iOS'ta olanlar
+
+    @Test("Yolculuk başladı: uçların adları ve dolmuş sayısı")
+    func journeyStart() {
+        let event = AnalyticsEvent.journeyStart(from: "Bornova Metro", to: "Şirinyer", rides: 2)
+        #expect(event.name == "journey_start")
+        #expect(event.parameters == ["from": "Bornova Metro", "to": "Şirinyer", "rides": 2])
+    }
+
+    @Test("Yolculuk bitti: her neden kendi adıyla", arguments: AnalyticsEvent.JourneyEndReason.allCases)
+    func journeyEnd(reason: AnalyticsEvent.JourneyEndReason) {
+        let event = AnalyticsEvent.journeyEnd(reason: reason)
+        #expect(event.name == "journey_end")
+        #expect(event.parameters == ["reason": .string(reason.rawValue)])
+    }
+
+    @Test("Adresle açılış: her hedefin adı ve kaynağı", arguments: [
+        (DeepLink.commute(.toHome), "commute_home"),
+        (.commute(.toWork), "commute_work"),
+        (.hat(id: "45"), "hat"),
+        (.tripPlanner, "plan"),
+        (.goHome, "go_home"),
+        (.settings, "settings"),
+        (.journey, "journey"),
+    ])
+    func deepLinkOpen(link: DeepLink, target: String) {
+        let event = AnalyticsEvent.deepLinkOpen(link, source: .control)
+        #expect(event.name == "deep_link_open")
+        #expect(event.parameters == ["target": .string(target), "source": "control"])
+        #expect(AnalyticsEvent.isValidName(target))
     }
 
     // MARK: Kırpma

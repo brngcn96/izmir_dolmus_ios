@@ -92,13 +92,13 @@ struct MapScreen: View {
         }
         .sheet(isPresented: $isShowingCategories) {
             CategorySheet(center: mapCenter) { place in
-                model.setProbe(place.coordinate, label: place.label, data: store.data)
+                model.showPlace(place.coordinate, label: place.label, data: store.data)
             }
             .presentationBackground(Color.canvas)
         }
         .sheet(isPresented: $isSearching) {
             MapSearchSheet(near: mapCenter) { place in
-                model.setProbe(place.coordinate, label: place.label, data: store.data)
+                model.showPlace(place.coordinate, label: place.label, data: store.data)
             }
             .presentationBackground(Color.canvas)
             .analyticsScreen("YerArama")
@@ -117,7 +117,7 @@ struct MapScreen: View {
                 model.clearProbe()
                 model.showHat(id, data: store.data)
             case .place(let place):
-                model.setProbe(place.coordinate, label: place.label, data: store.data)
+                model.showPlace(place.coordinate, label: place.label, data: store.data)
             case .journey(let journey, let from, let to):
                 model.showJourney(journey, from: from, to: to)
             case .trip(let from, let to):
@@ -155,7 +155,7 @@ struct MapScreen: View {
                 let marker = PoiMarker(poi: poi, isLabeled: model.isLabeled(poi))
                 marker
                     .onTapGesture {
-                        model.setProbe(poi.coordinate, label: marker.name, data: store.data)
+                        model.showPlace(poi.coordinate, label: marker.name, data: store.data)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(marker.name)
@@ -303,12 +303,12 @@ struct MapScreen: View {
                         HStack(spacing: 8) {
                             if let home = user.home {
                                 chip("Ev", systemImage: "house.fill") {
-                                    model.setProbe(home.coordinate, label: "Ev", data: store.data)
+                                    model.showPlace(home.coordinate, label: "Ev", data: store.data)
                                 }
                             }
                             if let work = user.work {
                                 chip("İş", systemImage: "briefcase.fill") {
-                                    model.setProbe(work.coordinate, label: "İş", data: store.data)
+                                    model.showPlace(work.coordinate, label: "İş", data: store.data)
                                 }
                             }
                             chip("Önemli Noktalar", systemImage: "safari") {

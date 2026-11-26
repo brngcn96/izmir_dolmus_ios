@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A5 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A6) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A6 bitti, A0'da IDFA için Mert'in cevabı bekleniyor, sıradaki A7) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1362,11 +1362,29 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       önceki route'u gönderiyor). Şimdilik kabul.
     - 2026-11-25: kullanıcı yazdı (Info.plist anahtarı, `Analytics/AnalyticsScreen.swift`, `RouteStack`'te
       iki satır, iki sheet); kod denemedekiyle aynı, derleme uyarısız.
-  - [ ] A6 Olayları bağlamak (birlikte): Android'deki olayların iOS karşılıkları
+  - [x] A6 Olayları bağlamak (birlikte): Android'deki olayların iOS karşılıkları
     (`MapModel.startTrip`, nokta seçimi, hat görüntüleme, favoriler, etkinlikler,
     değerlendirme isteği). iOS'a özgü adaylar: yolculuk başladı/bitti (nasıl bitti), widget
     ve Denetim Merkezi'nden açılış, Live Activity'den dönüş. Hangilerinin ekleneceği A6'da
     birlikte seçilir; Android'e de önerilecekse Mert'e not.
+    - 2026-11-26: kullanıcı iOS olaylarından `journey_start`/`journey_end` ve `deep_link_open`'ı
+      seçti (`route_select` yok), A6'yı Claude yazdı. Yerler: `MapModel` (`showHat` → `hat_view`
+      map, `startTrip` → `route_search`, yeni `showPlace` → `place_view`: arama, Önemli Noktalar,
+      haritadaki nokta, Ev/İş, başka sekmeden yer; uzun basma ve "Konumum" hariç);
+      `UserStore.toggleFavorite(_ hat:)` (her düğmeden tek yer); `ReviewStore.mapExited`;
+      `JourneySession` (`start` ve `finish(_ reason:)`: arrived, stopped, dismissed, timeout,
+      replaced); `RootView` (`onOpenURL` → `source=url`, Denetim Merkezi → `source=control`);
+      hat ve etkinlik detayı `analyticsOnFirstAppear` (`@State` bayraklı `onAppear`: geri dönüşte
+      tekrar göndermez); etkinlik düğmeleri. View olmayanlar izleyiciyi init'ten
+      (`AppEnvironment.analytics` varsayılanı) alıyor.
+    - Doğrulama: geçici log izleyicisiyle mevcut UI testleri tek tek: favori, tarif, etkinlikler,
+      Önemli Noktalar, uzun basma, değerlendirme, deep link ve iki yolculuk testinde olaylar
+      beklendiği gibi (ör. `journey_start rides=1`, karttan dönüş `deep_link_open target=journey`,
+      `journey_end reason=stopped`). `testTrackingAlongRoute` iki kez ortam yüzünden kaldı (gece
+      çok yavaş koşu: Canlı Etkinlik içeriği ve testmanagerd zaman aşımı); `journey_end arrived`,
+      `dismissed`, `timeout`, `replaced` çalışırken görülmedi, A8'de yeniden. Paket testleri 136.
+    - Android'den farklar: `event_view` her açılışta (Anasayfa kartından da), Android yalnızca
+      Etkinlikler listesinden; `place_view` haritadaki noktalara ve Önemli Noktalar'a da.
   - [ ] A7 Rıza ve gizlilik (birlikte): UMP'nin rıza sonucunu Firebase Consent Mode'a
     aktarmak (AB/Birleşik Krallık; uygulama şimdilik yalnızca Türkiye mağazasında ama doğru
     kurulsun), ATT ile ilişki, Firebase SDK'sının gizlilik manifesti, App Privacy

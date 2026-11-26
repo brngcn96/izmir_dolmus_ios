@@ -15,7 +15,7 @@ struct HatActionBar: View {
         GlassEffectContainer(spacing: 16) {
             HStack(spacing: 12) {
                 Button {
-                    user.toggleFavorite(hat.id)
+                    user.toggleFavorite(hat)
                 } label: {
                     Image(systemName: isFavorite ? "star.fill" : "star")
                         .font(.title2)

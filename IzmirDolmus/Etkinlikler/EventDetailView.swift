@@ -10,6 +10,7 @@ struct EventDestinationView: View {
     var body: some View {
         if let event = store.event(id: eventID) {
             EventDetailView(event: event)
+                .analyticsOnFirstAppear(.eventView(title: event.title, category: event.category))
         } else {
             ContentUnavailableView("Etkinlik bulunamadı", systemImage: "calendar.badge.exclamationmark")
         }
@@ -21,6 +22,7 @@ struct EventDetailView: View {
     let event: EventItem
 
     @Environment(Router.self) private var router
+    @Environment(\.analytics) private var analytics
 
     var body: some View {
         ScrollView {
@@ -51,6 +53,7 @@ struct EventDetailView: View {
                 if let coordinate = event.coordinate {
                     let venue = PlacePoint(label: event.venue ?? event.title, coordinate: coordinate)
                     Button {
+                        analytics.log(.eventAction(title: event.title, action: .directions))
                         router.planTrip(to: venue)
                     } label: {
                         Label("Yol tarifi", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
@@ -58,6 +61,7 @@ struct EventDetailView: View {
                     }
                     .buttonStyle(.primary)
                     Button {
+                        analytics.log(.eventAction(title: event.title, action: .map))
                         router.showOnMap(.place(venue))
                     } label: {
                         Label("Haritada göster", systemImage: "map")
