@@ -81,6 +81,13 @@ dolmuş,minibüs,izmir,ulaşım,hat,güzergah,ücret,yol tarifi,bornova,buca,kar
 • Haritada ve aramada hamamlar; aynı yerin iki kez görünmesi giderildi.
 ```
 
+1.0.2 (Faz A; kullanıcıya görünen bir değişiklik yok, ölçümü açıkça yazıyoruz):
+
+```
+• Uygulamanın nasıl kullanıldığını ölçmeye başladık (Firebase Analytics): hangi ekranların açıldığı, hangi rotaların arandığı gibi. Böylece en çok neyin işe yaradığını görüp uygulamayı ona göre geliştireceğiz. Reklam kimliğin kullanılmaz, konumun gönderilmez.
+• Küçük düzeltmeler.
+```
+
 ## Ekran görüntüleri
 
 İki klasör, aynı sekiz görüntü; her birini numara sırasıyla yükle. İlk üçü sayfada öne
