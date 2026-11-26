@@ -1435,6 +1435,13 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       planlayıcı çıktısından sabit alınmış ("veri değişirse yeniden üretilmeli"); 1.0.1'de hat
       verisi ve yaya ağı değişti, önerilen tarif başka. Testin güzergahı yeniden üretilmeli;
       `journey_end arrived` bu test düzelince görülecek.
+    - 2026-11-27: `routeLegs` güncel planlayıcıdan yeniden üretildi (biniş noktası ~100 m batıda,
+      yürümeler yaya ağının yolu); üretici `DolmusCoreTests/RouteLegsExport` (varsayılan kapalı).
+      Dolmuş adımı kontrolü artık geçiyor; `continueAfterFailure` ile koşuda yolculuk varışa
+      ulaştı ve `journey_end reason=arrived` görüldü (geçici log izleyicisiyle). Kalan:
+      inişe yaklaşınca "Hazırlan" ve inince "Varışa yürü" kart kontrolleri (Faz A'dan önce de
+      kalıyordu) — Faz Y'nin kart güncellemesine ayrıca bakılmalı. `testCardButtonsAndResume`
+      bildirim merkezinde ara sıra kalıyor (tam süitte geçti).
     - GA4 Developer traffic filtresi: adımlar kullanıcıya verildi (Admin › Data collection and
       modification › Data filters › Create Filter › Developer Traffic › Exclude, önce Testing).
       Property ortak, önce Mert'e haber. Google: Active'te dışlanan veri kalıcı olarak işlenmez,
