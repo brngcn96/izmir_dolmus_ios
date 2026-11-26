@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A7 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını bekleniyor; sıradaki A8) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A8 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını, GA4 filtresi bekleniyor; yolculuk UI testinin güzergahı eskimiş (Faz A'dan önce de); sıradaki A9 yayın) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1419,8 +1419,26 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
         metin kullanıcıya verildi (açılan ekranlar, aramalardaki yer adları, hat ve etkinlikler,
         favoriler; koordinat yok, IP'den yaklaşık konum; uygulamaya özgü rastgele kimlik,
         iPhone'da IDFA yok; rıza bölgelerinde saklama reddedilirse kimlik kullanılmaz).
-  - [ ] A8 Doğrulama: DebugView'da olayların akışı, UI testleri (toplama kapalı), Release
+  - [x] A8 Doğrulama: DebugView'da olayların akışı, UI testleri (toplama kapalı), Release
     arşivinde manifest ve ayarların taranması.
+    - 2026-11-26: imzasız Release arşivi (`build/IzmirDolmus-A8.xcarchive`, yüklenmedi):
+      `FirebaseAutomaticScreenReportingEnabled = false`, `GoogleService-Info.plist` pakette;
+      strip'lenmiş binary'nin ObjC sınıf adlarında `FIRAnalytics`, `APMMeasurement` var
+      (`-ObjC` Release'te de çalışıyor), `APMPlatformIdentitySupport` ve `ODCConversionManager`
+      yok. Boyut 1.0.1 (5) arşivine göre: çalıştırılabilir 5,76 → 7,38 MB, paket 33,6 → 35,3 MB.
+      Required-reason taraması: 1.0.1'e göre yeni olan yalnızca `NSURLCreationDateKey`
+      (GoogleUtilities-Network, `GULNetworkURLSession.m`; o paketin manifesti FileTimestamp
+      C617.1 beyan ediyor); disk alanı (GMA, E174.1) ve UserDefaults önceden olduğu gibi beyanlı.
+    - UI testleri (iPhone 17e, paralel değil, 21 dk): 15'ten 14'ü geçti. `testTrackingAlongRoute`
+      kalıyor, ama **Faz A'dan önce de** (c06979b'de ayrı worktree'de koşuldu: "inişe yaklaşınca
+      uyarmalı"; Faz A'dan sonra "dolmuşta kart hattı göstermeli"). Testteki `routeLegs`
+      planlayıcı çıktısından sabit alınmış ("veri değişirse yeniden üretilmeli"); 1.0.1'de hat
+      verisi ve yaya ağı değişti, önerilen tarif başka. Testin güzergahı yeniden üretilmeli;
+      `journey_end arrived` bu test düzelince görülecek.
+    - GA4 Developer traffic filtresi: adımlar kullanıcıya verildi (Admin › Data collection and
+      modification › Data filters › Create Filter › Developer Traffic › Exclude, önce Testing).
+      Property ortak, önce Mert'e haber. Google: Active'te dışlanan veri kalıcı olarak işlenmez,
+      geçmişi etkilemez, devreye girmesi 24–36 saat.
   - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).
   - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
     paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
