@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A8 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını, GA4 filtresi bekleniyor; yolculuk UI testinin güzergahı eskimiş (Faz A'dan önce de); sıradaki: zorunlu güncelleme (AU, interaktif), sonra A9 yayın; 1.0.2 (6) yüklemesi bekletiliyor) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A8 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını, GA4 filtresi bekleniyor; yolculuk UI testinin güzergahı eskimiş (Faz A'dan önce de); zorunlu güncelleme (Remote Config) eklendi; 1.0.2 (6) yüklendi, App Store Connect girişleri ve gizlilik sayfasının yayını bekleniyor; derleme numarası 7) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1446,7 +1446,7 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       modification › Data filters › Create Filter › Developer Traffic › Exclude, önce Testing).
       Property ortak, önce Mert'e haber. Google: Active'te dışlanan veri kalıcı olarak işlenmez,
       geçmişi etkilemez, devreye girmesi 24–36 saat.
-  - [ ] AU Zorunlu güncelleme (2026-11-27, kullanıcı istedi; interaktif, "bana yaptır"; A9'dan
+  - [x] AU Zorunlu güncelleme (2026-11-27, kullanıcı istedi; interaktif, "bana yaptır"; A9'dan
     önce, 1.0.2'ye girer). Neden şimdi: mekanizma yalnızca onu içeren sürümlerde çalışır;
     1.0/1.0.1 kullanıcıları zorlanamaz. Değer Firebase Remote Config'te (`ios_min_version`,
     String); kullanıcı Editor olduğu için Mert'e gerek yok. Okunamazsa asla kilitlemez; Remote
@@ -1460,7 +1460,10 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     - [x] U3 (kullanıcı yazar) `UpdateChecker`: Remote Config'ten okur (Debug'da
       `minimumFetchInterval` 0), açılışta ve öne gelişte.
     - [x] U4 (kullanıcı yazar) "Yeni sürüm gerekli" ekranı ve App Store bağlantısı; kökte gösterim.
-    - [ ] U5 Deneme: konsolda değeri 1.0.3 yap → ekran çıkar; 1.0.0'a geri al → kalkar.
+    - [x] U5 Deneme: konsolda değeri 1.0.3 yap → ekran çıkar; 1.0.0'a geri al → kalkar.
+      (Kullanıcı denedi: öne gelişte çıktı ve kalktı. Simülatörde App Store olmadığı için düğme
+      Safari'yi açıyor; link doğru: lookup id6830207329 → İzmir Dolmuş. Yayın öncesi değerin
+      1.0.0'a döndüğü uygulamayla doğrulandı.)
     - 2026-11-27: Apple ID 6830207329 (App Store bağlantısı). Kod `IzmirDolmus/Update/`
       (`UpdateChecker`, `UpdateRequiredView`); kökte `.overlay` ve `onChange(of: scenePhase,
       initial: true)` (öne her gelişte; `.task` yalnızca soğuk açılışta çalışırdı). Claude'un
@@ -1469,6 +1472,12 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       kapanınca ekran kalıyor (kabul). Konsoldaki fiyat duyurusu: Spark'ta günde 100.000
       fetch ücretsiz; Blaze'e geçilmedi.
   - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).
+    - 2026-11-27: 1.0.2 (6) arşivlendi (imzalı; manifestler kanonik, 19 tane; `FIRAnalytics`,
+      `APMMeasurement`, `FIRRemoteConfig` var, IDFA sınıfı yok) ve yüklendi ("Upload
+      succeeded", ~3,5 dk; Google'ın ikili SDK'ları için dSYM uyarıları zararsız). Derleme
+      numarası artık 7. Kalan (kullanıcı): App Store Connect'te 1.0.2 sürümü, derleme seçimi,
+      Yenilikler, App Privacy'ye Arama geçmişi, inceleme notu; gizlilik sayfası yayına girince
+      incelemeye gönder. Gizlilik sayfası 2026-11-27'de hâlâ eski (repo'da da değişiklik yok).
   - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
     paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
     rota seçildi → yolculuk başladı; en çok aranan ve bulunamayan rotalar).
