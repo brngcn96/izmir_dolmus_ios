@@ -12,6 +12,7 @@ struct IzmirDolmusApp: App {
     @State private var journeySession = JourneySession()
     @State private var review = ReviewStore()
     @State private var ads = AdsController()
+    @State private var updates = UpdateChecker()
 
     var body: some Scene {
         WindowGroup {
@@ -25,6 +26,7 @@ struct IzmirDolmusApp: App {
                 .environment(journeySession)
                 .environment(review)
                 .environment(ads)
+                .environment(updates)
                 .environment(\.analytics, AppEnvironment.analytics)
         }
     }

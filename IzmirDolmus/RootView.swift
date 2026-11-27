@@ -11,6 +11,8 @@ struct RootView: View {
     @Environment(JourneySession.self) private var journeySession
     @Environment(AdsController.self) private var ads
     @Environment(\.analytics) private var analytics
+    @Environment(UpdateChecker.self) private var updates
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Tanıtım görüldü mü (Flutter'daki `onboarding_done` bayrağıyla aynı ad).
     @AppStorage("onboarding_done", store: AppEnvironment.defaults) private var isOnboardingDone = false
@@ -46,6 +48,17 @@ struct RootView: View {
                         .transition(.opacity)
                 }
             }
+        }
+        // Zorunlu güncelleme her şeyin üstünde; kapatılamaz.
+        .overlay {
+            if updates.isUpdateRequired {
+                UpdateRequiredView()
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            Task { await updates.check() }
         }
         .animation(.easeInOut(duration: 0.45), value: isSplashDone)
         .animation(.easeInOut(duration: 0.45), value: isOnboardingDone)

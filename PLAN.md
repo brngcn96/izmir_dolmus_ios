@@ -1452,15 +1452,22 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
     String); kullanıcı Editor olduğu için Mert'e gerek yok. Okunamazsa asla kilitlemez; Remote
     Config son etkin değeri diskte tutar. Firebase yalnızca `collectsAnalytics` iken başlıyor:
     Debug'da deneme `-FIRDebugEnabled` ile. `FirebaseRemoteConfig` kendi manifestiyle geliyor.
-    - [ ] U0 (kullanıcı) Firebase konsolunda parametre, varsayılan `1.0.0`, yayınla; App Store
+    - [x] U0 (kullanıcı) Firebase konsolunda parametre, varsayılan `1.0.0`, yayınla; App Store
       Connect'ten uygulamanın Apple ID'si (App Store bağlantısı için).
-    - [ ] U1 (kullanıcı, Xcode) `FirebaseRemoteConfig` ürününü uygulama hedefine ekle.
+    - [x] U1 (kullanıcı, Xcode) `FirebaseRemoteConfig` ürününü uygulama hedefine ekle.
     - [x] U2 (Claude) `DolmusCore/Update/AppVersion.swift`: `AppVersion` (sayısal, eksik kısım 0)
       ve `UpdateRequirement.isRequired(current:minimum:)` (okunamayan değer kilitlemez), testli.
-    - [ ] U3 (kullanıcı yazar) `UpdateChecker`: Remote Config'ten okur (Debug'da
+    - [x] U3 (kullanıcı yazar) `UpdateChecker`: Remote Config'ten okur (Debug'da
       `minimumFetchInterval` 0), açılışta ve öne gelişte.
-    - [ ] U4 (kullanıcı yazar) "Yeni sürüm gerekli" ekranı ve App Store bağlantısı; kökte gösterim.
+    - [x] U4 (kullanıcı yazar) "Yeni sürüm gerekli" ekranı ve App Store bağlantısı; kökte gösterim.
     - [ ] U5 Deneme: konsolda değeri 1.0.3 yap → ekran çıkar; 1.0.0'a geri al → kalkar.
+    - 2026-11-27: Apple ID 6830207329 (App Store bağlantısı). Kod `IzmirDolmus/Update/`
+      (`UpdateChecker`, `UpdateRequiredView`); kökte `.overlay` ve `onChange(of: scenePhase,
+      initial: true)` (öne her gelişte; `.task` yalnızca soğuk açılışta çalışırdı). Claude'un
+      denemesi: değer uzaktan geliyor (`source=remote`, `1.0.0`), engel yok; zorlanınca ekran
+      tasarıma uygun. Rıza/ATT henüz sorulmadıysa UMP'nin penceresi ekranın üstünde açılıyor,
+      kapanınca ekran kalıyor (kabul). Konsoldaki fiyat duyurusu: Spark'ta günde 100.000
+      fetch ücretsiz; Blaze'e geçilmedi.
   - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).
   - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
     paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
