@@ -1,6 +1,6 @@
 # İzmir Dolmuş iOS — Plan
 
-Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A8 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını, GA4 filtresi bekleniyor; yolculuk UI testinin güzergahı eskimiş (Faz A'dan önce de); sıradaki A9 yayın) · çalışma düzeni (aşağıda)
+Plan tarihi: 2026-10-08 · Durum (2026-11-20): Faz 0–9, Faz W ve Faz Y bitti (Faz 9'da analitik ertelendi); genel test turu ve ilk düzeltmeleri yapıldı (kalan bulgular aşağıda) · Faz 10: 1.0 App Store'da yayında (2026-11-10, yalnızca Türkiye mağazası); reklamlar henüz gelmiyor: AdMob'da uygulama App Store kaydına bağlanıp incelenmeli (Mert'in hesabı, SF.13); site bağlantısı da kaldı · 1.0.1 (Android 1.0.7 değişiklikleri) 2026-11-20'de yüklendi; kullanıcı App Store Connect'te 1.0.1 sürümünü açıp incelemeye gönderecek · Faz A sürüyor (Firebase Analytics, interaktif; A1–A8 bitti; Mert'ten IDFA cevabı ve gizlilik politikasının yayını, GA4 filtresi bekleniyor; yolculuk UI testinin güzergahı eskimiş (Faz A'dan önce de); sıradaki: zorunlu güncelleme (AU, interaktif), sonra A9 yayın; 1.0.2 (6) yüklemesi bekletiliyor) · çalışma düzeni (aşağıda)
 
 Hedef: Android'de yayında olan Flutter uygulamasının (v1.0.6) özellik eşiti bir
 native iOS sürümünü SwiftUI ile yazıp App Store'da yayınlamak; bunu yaparken
@@ -1446,6 +1446,21 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       modification › Data filters › Create Filter › Developer Traffic › Exclude, önce Testing).
       Property ortak, önce Mert'e haber. Google: Active'te dışlanan veri kalıcı olarak işlenmez,
       geçmişi etkilemez, devreye girmesi 24–36 saat.
+  - [ ] AU Zorunlu güncelleme (2026-11-27, kullanıcı istedi; interaktif, "bana yaptır"; A9'dan
+    önce, 1.0.2'ye girer). Neden şimdi: mekanizma yalnızca onu içeren sürümlerde çalışır;
+    1.0/1.0.1 kullanıcıları zorlanamaz. Değer Firebase Remote Config'te (`ios_min_version`,
+    String); kullanıcı Editor olduğu için Mert'e gerek yok. Okunamazsa asla kilitlemez; Remote
+    Config son etkin değeri diskte tutar. Firebase yalnızca `collectsAnalytics` iken başlıyor:
+    Debug'da deneme `-FIRDebugEnabled` ile. `FirebaseRemoteConfig` kendi manifestiyle geliyor.
+    - [ ] U0 (kullanıcı) Firebase konsolunda parametre, varsayılan `1.0.0`, yayınla; App Store
+      Connect'ten uygulamanın Apple ID'si (App Store bağlantısı için).
+    - [ ] U1 (kullanıcı, Xcode) `FirebaseRemoteConfig` ürününü uygulama hedefine ekle.
+    - [x] U2 (Claude) `DolmusCore/Update/AppVersion.swift`: `AppVersion` (sayısal, eksik kısım 0)
+      ve `UpdateRequirement.isRequired(current:minimum:)` (okunamayan değer kilitlemez), testli.
+    - [ ] U3 (kullanıcı yazar) `UpdateChecker`: Remote Config'ten okur (Debug'da
+      `minimumFetchInterval` 0), açılışta ve öne gelişte.
+    - [ ] U4 (kullanıcı yazar) "Yeni sürüm gerekli" ekranı ve App Store bağlantısı; kökte gösterim.
+    - [ ] U5 Deneme: konsolda değeri 1.0.3 yap → ekran çıkar; 1.0.0'a geri al → kalkar.
   - [ ] A9 Yayın: 1.0.2 (ya da sıradaki sürümle birlikte).
   - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
     paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
