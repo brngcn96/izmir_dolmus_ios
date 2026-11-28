@@ -1478,6 +1478,13 @@ TestFlight'taki sürümü deneyen kullanıcının yedi maddesi ve yapılanlar:
       numarası artık 7. Kalan (kullanıcı): App Store Connect'te 1.0.2 sürümü, derleme seçimi,
       Yenilikler, App Privacy'ye Arama geçmişi, inceleme notu; gizlilik sayfası yayına girince
       incelemeye gönder. Gizlilik sayfası 2026-11-27'de hâlâ eski (repo'da da değişiklik yok).
+    - 2026-11-29: kullanıcının isteğiyle gizlilik politikası Flutter repo'sunda güncellendi ve
+      push edildi (`marfuj/izmir_dolmus` `7f6fbcc`; `site/gizlilik.html`, `PRIVACY.md` Türkçe ve
+      İngilizce): Firebase Analytics "Her iki sürüm"de, ölçülenler açık; reklam kimliği ve
+      rıza cümleleri yalnızca iPhone için (Android'de AAID kullanılabiliyor, analytics_storage
+      aktarımı yalnızca iOS'ta). Özet ve tarih (29 Kasım 2026). Yayını Mert yapar (Cloudflare;
+      Kasım'da push'tan ~50 dk sonra görünmüştü). App Privacy'de Search History'nin soruları
+      cevaplanıp yayınlanmalı (ekranda "finish setting up" uyarısı vardı).
   - [ ] A10 GA4'ü okumak (birlikte): özel boyutların kaydı (Android için yapıldıysa
     paylaşılır), gerçek zamanlı rapor, keşif raporları (ör. huni: route_search →
     rota seçildi → yolculuk başladı; en çok aranan ve bulunamayan rotalar).
